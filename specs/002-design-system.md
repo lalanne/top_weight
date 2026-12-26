@@ -1,6 +1,6 @@
 # 002 — Design System & Visual Language
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-26)
 **Depends on:** 000
 
 ## Purpose
@@ -67,3 +67,44 @@ those specs' screens, as `cheap`'s spec 003 was.
 | 4 | Unit | `haptics.test.ts` with `Platform.OS = 'web'`. |
 | 5 | Unit | `tokens.test.ts` contrast check. |
 | 6 | Component | `App.test.tsx` tab order. |
+
+## Verification results
+
+Implemented 2026-12-26. Tests were written first and failed for the right
+reason (missing modules) before the code existed.
+
+| Criterion | Result | Test |
+|-----------|--------|------|
+| 1 — tokens only in screens | ✅ | `src/screens/__tests__/noRawStyleValues.test.ts`: scans `src/screens/` and `src/navigation/` for raw hex/rgb colors and numeric padding/margin/gap/font-size/radius literals; includes a self-check that the scanner catches each kind. |
+| 2 — stepper bounds | ✅ | `StepperField.test.tsx`: − disabled at 0 and + at 500, presses don't change the value. |
+| 3 — typing "12,5" | ✅ | `StepperField.test.tsx` + `stepperValue.test.ts`: value updates while typing, `,` and `.` both work, out-of-range input is clamped, no float drift on steps. |
+| 4 — haptics no-op on web | ✅ | `src/__tests__/haptics.test.ts`: exact `expo-haptics` calls on native, none on web, rejected calls swallowed. |
+| 5 — chart palette contrast | ✅ | `tokens.test.ts`: 7 distinct chart colors, each ≥ 3:1 on `chartBackground` (WCAG formula unit-tested). Also checks text and button-label contrast ≥ 4.5:1. |
+| 6 — five tabs in order | ✅ | `src/__tests__/App.test.tsx`: tab button testIDs in order Record, History, Tops, Evolution, Compare; opens on Record. |
+
+Also covered: `Button` variants and disabled state, `Card`/`Screen`,
+`Input`, `Picker` (open, select, selection haptic, no-op on re-picking the
+same value), `SegmentedControl`, `EmptyState`, `ProfileAvatar` (photo →
+icon → initials, the ten spec 003 icon keys) and `DateTimeField` (native:
+`maximumDate` passed through, picked value reported, dismiss closes).
+
+Decisions made while building:
+
+- **Palette** from the app icon's blues: accent `#1E40AF` (the old
+  `AccentColor` `#5995FB` is only 2.9:1 with white text, too low for
+  buttons). System fonts, no custom font loading.
+- **Picker** is a field plus a `Modal` list, the same on all three
+  platforms. A native menu would need a different library per platform.
+- **`Card`** blurs on iOS (`expo-blur`) and uses a translucent fill on
+  Android and web.
+- **`DateTimeField`** uses `@react-native-community/datetimepicker` 9's
+  `onValueChange` / `onDismiss`; its `onChange` is deprecated in v9.
+  Android asks for the date, then the time.
+- The five tab screens are placeholders, each with its empty state, until
+  specs 004–007.
+
+Checked: `tsc --noEmit`, `npm run lint`, `npm run format:check` clean; 85
+Jest tests pass; `npx expo export -p web` builds and the tabs render and
+switch in headless Chromium (iPhone 13 viewport) with no console errors.
+Not yet checked on a real iPhone (blur, haptics, native date picker), which
+needs the Firebase project and an EAS dev build first.
