@@ -93,8 +93,12 @@ Not created yet. When it is:
 1. Create a Firebase project, enable **Authentication** (Google, Apple, Email/Password), **Firestore** and **Storage**.
 2. Add an iOS app with bundle id `com.topweight.app` and save `GoogleService-Info.plist` in the repo root (gitignored). Same for Android (`google-services.json`) when needed.
 3. For web, put the web app's config in `.env` as `EXPO_PUBLIC_FIREBASE_API_KEY`, `…_AUTH_DOMAIN`, `…_PROJECT_ID`, `…_STORAGE_BUCKET`, `…_MESSAGING_SENDER_ID`, `…_APP_ID` (gitignored).
-4. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
-5. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
+4. Sign-in setup (spec 001):
+   - **Google:** in `.env`, set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the *Web* OAuth client ID Firebase created when Google sign-in was enabled (Google Cloud console → Credentials). Native Google Sign-In needs it, even on iOS.
+   - **Apple:** in the Apple Developer account, turn on *Sign in with Apple* for `com.topweight.app`. For web, also create a Services ID and a key, and enter them in Firebase's Apple provider settings, with `<project>.firebaseapp.com/__/auth/handler` as the return URL.
+   - **Password reset** links on native point at `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, so set it for native builds too.
+5. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
+6. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
 
 ---
 

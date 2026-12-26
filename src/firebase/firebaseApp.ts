@@ -1,5 +1,7 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 // Web Firebase SDK setup (native uses @react-native-firebase, configured by
 // GoogleService-Info.plist / google-services.json). Config comes from
@@ -18,11 +20,18 @@ const firebaseConfig = {
 // loads; only signing in fails until a real Firebase project is configured.
 export let app: FirebaseApp | null;
 export let auth: Auth | null;
+// Offline persistence is configured by spec 003 when the data layer lands.
+export let db: Firestore | null;
+export let storage: FirebaseStorage | null;
 try {
   if (!firebaseConfig.apiKey) throw new Error('Firebase web config is not set');
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
 } catch {
   app = null;
   auth = null;
+  db = null;
+  storage = null;
 }

@@ -45,6 +45,15 @@ describe('Screen and Card', () => {
     expect(screen.getByTestId('c')).toBeTruthy();
     expect(screen.getByText('inside')).toBeTruthy();
   });
+
+  it('shows a header accessory next to the title', async () => {
+    await render(
+      <Screen title="Record" headerRight={<Text testID="accessory">A</Text>}>
+        <Text>body</Text>
+      </Screen>,
+    );
+    expect(screen.getByTestId('accessory')).toBeTruthy();
+  });
 });
 
 describe('Input', () => {

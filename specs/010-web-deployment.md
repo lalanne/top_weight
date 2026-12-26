@@ -12,8 +12,12 @@
 - The existing marketing page and privacy policy (`site/`) stay where they
   are hosted today. The app is served at its own Hosting site, named
   during implementation.
-- Web sign-in uses the popup flow, falling back to redirect when popups are
-  blocked (the Safari bug `da2` hit).
+- Web sign-in (Google and Apple) uses the **redirect** flow, not a popup
+  (amended 2026-12-26 while building spec 001). `cheap` found that in
+  Safari a popup sign-in reaches the signed-in screen, but Firestore then
+  rejects every request, because Safari partitions the popup's storage. It
+  switched to `signInWithRedirect`, Firebase's recommendation for Safari.
+  `da2` separately hit `auth/popup-blocked` there.
 - Phone-width layout only in v1. A wide-screen layout is a later spec if
   wanted.
 
