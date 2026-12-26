@@ -23,7 +23,7 @@ Rules:
 |---|------|--------|
 | 000 | [Product overview & stack (Swift → Expo + Firebase)](000-overview.md) | approved |
 | 001 | [Authentication (Google, Apple, email/password; account deletion)](001-auth.md) | approved |
-| 002 | [Design system & visual language](002-design-system.md) | approved |
+| 002 | [Design system & visual language](002-design-system.md) | implemented |
 | 003 | [Profiles & exercises](003-profiles-and-exercises.md) | approved |
 | 004 | [Record a workout](004-record-workout.md) | approved |
 | 005 | [History](005-history.md) | approved |
