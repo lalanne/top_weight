@@ -21,18 +21,18 @@ Rules:
 
 | # | Spec | Status |
 |---|------|--------|
-| 000 | [Product overview & stack (Swift → Expo + Firebase)](000-overview.md) | draft |
-| 001 | [Authentication (Google + email/password, account deletion)](001-auth.md) | draft |
-| 002 | [Design system & visual language](002-design-system.md) | draft |
-| 003 | [Profiles & exercises](003-profiles-and-exercises.md) | draft |
-| 004 | [Record a workout](004-record-workout.md) | draft |
-| 005 | [History](005-history.md) | draft |
-| 006 | [Personal bests (Tops)](006-personal-bests.md) | draft |
-| 007 | [Evolution & Compare charts](007-evolution-and-compare.md) | draft |
-| 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | draft |
-| 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | draft |
-| 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | draft |
-| 011 | [CI, lint & format](011-ci-and-tooling.md) | draft |
+| 000 | [Product overview & stack (Swift → Expo + Firebase)](000-overview.md) | approved |
+| 001 | [Authentication (Google, Apple, email/password; account deletion)](001-auth.md) | approved |
+| 002 | [Design system & visual language](002-design-system.md) | approved |
+| 003 | [Profiles & exercises](003-profiles-and-exercises.md) | approved |
+| 004 | [Record a workout](004-record-workout.md) | approved |
+| 005 | [History](005-history.md) | approved |
+| 006 | [Personal bests (Tops)](006-personal-bests.md) | approved |
+| 007 | [Evolution & Compare charts](007-evolution-and-compare.md) | approved |
+| 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | approved |
+| 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | approved |
+| 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | approved |
+| 011 | [CI, lint & format](011-ci-and-tooling.md) | approved |
 
 Status values: `draft` → `approved` → `implemented` → `verified`.
 
@@ -48,17 +48,17 @@ Status values: `draft` → `approved` → `implemented` → `verified`.
    `implemented`.
 5. **009** iOS, then **010** web.
 
-## Open questions that block approval
+## Decisions (resolved 2026-12-26)
 
-Collected from the specs:
-
-| Spec | Question | Recommendation |
+| Spec | Question | Decision |
 |---|---|---|
-| 000 | Keep bundle id `com.topweight.app` or move to `com.lalanne.topweight`? | Keep (same App Store record) |
-| 000 | Android without a v1 launch slot? | Yes |
-| 001 | Require email verification? | No (today's decision) |
-| 001 | Sign in with Apple now or before External testing? | Now (App Store is the target) |
-| 008 | Who has data in Supabase today? | — |
+| 000 | Bundle id | Keep `com.topweight.app` (same App Store record) |
+| 000 | Android in v1? | Builds, no store launch |
+| 001 | Email verification? | No — sign in right after registering |
+| 001 | Sign in with Apple? | Built in spec 001 |
+
+Still open, needed before spec 008's cut-over (doesn't block approval): who
+has data in Supabase today?
 
 ## Workflow
 

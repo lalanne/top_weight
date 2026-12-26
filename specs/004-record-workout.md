@@ -1,6 +1,6 @@
 # 004 — Record a Workout
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 002, 003
 
 ## User stories

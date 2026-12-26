@@ -1,6 +1,6 @@
 # 009 — iOS Deployment (TestFlight → App Store)
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 001 (and 004–007 for a release that replaces the Swift app)
 
 ## Decisions
@@ -11,10 +11,11 @@
   plus `production` for App Store releases.
 - Apple Developer team `XS3AAHNCSL` (already used by the Swift app and by
   `cheap`).
-- **Bundle identifier:** spec 000, open question 1. If `com.topweight.app`
-  is kept, the Expo build is uploaded as a new build of the existing App
-  Store Connect app, and `buildNumber` must be higher than the Swift app's
-  last build (currently `2`).
+- **Bundle identifier: `com.topweight.app`** (spec 000, decided
+  2026-12-26). The Expo build is uploaded as a new build of the existing
+  App Store Connect app, so `buildNumber` must be higher than the Swift
+  app's last build (currently `2`). The Sign in with Apple capability is
+  enabled on this App ID (spec 001).
 - `GoogleService-Info.plist` is gitignored. Locally it's on disk; on EAS
   it comes from a file environment variable via `app.config.js`, exactly
   as in `cheap`.
@@ -36,14 +37,13 @@
    build succeeds on EAS with no local Xcode project in the repo.
 2. **Given** `eas submit`, **then** the build appears in App Store Connect
    / TestFlight under the chosen bundle id.
-3. **Given** the TestFlight build on a real iPhone, **then** sign-in (both
-   providers) and a full record → history → tops → evolution → compare
+3. **Given** the TestFlight build on a real iPhone, **then** sign-in (all
+   three providers) and a full record → history → tops → evolution → compare
    pass work.
 4. **Given** a JS-only change published with `eas update` to `preview`,
    **then** the installed TestFlight build picks it up on its next launch.
 5. **Given** App Store submission, **then** account deletion (spec 001),
-   the updated privacy policy URL, and (if Google sign-in is offered) Sign
-   in with Apple are in place.
+   the updated privacy policy URL and Sign in with Apple are in place.
 
 ## Verification plan
 

@@ -1,6 +1,6 @@
 # 003 — Profiles & Exercises
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 001, 002
 
 ## User stories

@@ -1,6 +1,6 @@
 # 010 — Web Deployment (Firebase Hosting)
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 001
 
 ## Decisions
@@ -10,8 +10,8 @@
 - Firebase web config comes from `EXPO_PUBLIC_FIREBASE_*` environment
   variables, inlined at build time.
 - The existing marketing page and privacy policy (`site/`) stay where they
-  are hosted today. The app is served at its own Hosting site, decided
-  when this spec is approved.
+  are hosted today. The app is served at its own Hosting site, named
+  during implementation.
 - Web sign-in uses the popup flow, falling back to redirect when popups are
   blocked (the Safari bug `da2` hit).
 - Phone-width layout only in v1. A wide-screen layout is a later spec if

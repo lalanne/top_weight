@@ -1,6 +1,6 @@
 # 011 — Continuous Integration, Lint & Format
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 000
 
 ## Purpose

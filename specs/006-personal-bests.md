@@ -1,6 +1,6 @@
 # 006 — Personal Bests (Tops)
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 004
 
 ## User stories

@@ -1,6 +1,6 @@
 # 005 — History
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 004
 
 ## User stories

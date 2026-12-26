@@ -1,6 +1,6 @@
 # 008 — One-Time Data Migration (Supabase → Firebase)
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 001, 003, 004
 
 ## Purpose
@@ -88,7 +88,7 @@ runs and has been checked, the Supabase project can be shut down.
 | 3, 4 | Unit | `mapSupabaseRow.test.ts`. |
 | 8 | Manual | Side-by-side check, recorded in this spec's Verification results. |
 
-## Open question
+## Open question (doesn't block approval; needed before cut-over step 1)
 
 1. Who has data today? If it's only the author's family, step (1) of the
    cut-over is just doing it yourself and the "tell migrated users" email

@@ -1,6 +1,6 @@
 # 007 — Evolution & Compare Charts
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 **Depends on:** 002, 006
 
 ## User stories

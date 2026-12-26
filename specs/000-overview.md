@@ -1,6 +1,6 @@
 # 000 — Product Overview & Stack
 
-**Status:** draft
+**Status:** approved (2026-12-26)
 
 ## Vision
 
@@ -123,11 +123,10 @@ a connection**. Acceptable for a family app.
   every change ships with a regression test (root `CLAUDE.md`).
 - **Language:** English for v1.
 
-## Open questions (decide on this spec before approving)
+## Decisions (resolved 2026-12-26)
 
-1. **Bundle identifier.** Keep `com.topweight.app` so the Expo build ships
-   as the next version of the existing App Store Connect record
-   (recommended), or move to `com.lalanne.topweight` to match the siblings'
-   `com.lalanne.*` scheme, which means a new App Store record.
-2. **Android** — confirm it has no launch slot in v1 (recommended, as in
-   `da2`).
+1. **Bundle identifier: keep `com.topweight.app`.** The Expo build ships as
+   the next version of the existing App Store Connect record. It doesn't
+   move to the siblings' `com.lalanne.*` scheme.
+2. **Android has no launch slot in v1**, as in `da2`. It builds from the
+   same codebase but isn't released to a store.
