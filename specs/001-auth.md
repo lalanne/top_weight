@@ -77,11 +77,11 @@ users/{uid}
    documents under `users/{uid}` and all Storage files under
    `users/{uid}/` are deleted and the Auth user is removed; signing in
    again with the same credentials doesn't bring the data back.
+9. Firestore and Storage rules deny any read or write under `users/{uidA}`
+   from a client authenticated as `uidB` or unauthenticated.
 10. **Given** the sign-in screen on iOS or web, **when** the user completes
     Sign in with Apple, **then** they land on the Record tab and
     `users/{uid}` exists. On Android the Apple button isn't shown.
-9. Firestore and Storage rules deny any read or write under `users/{uidA}`
-   from a client authenticated as `uidB` or unauthenticated.
 
 ## Out of scope
 
