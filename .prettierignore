@@ -1,0 +1,20 @@
+# Spec 011: Prettier formats code and JSON only.
+node_modules/
+coverage/
+dist/
+web-build/
+.expo/
+.firebase/
+/ios
+/android
+package-lock.json
+src/__fixtures__/
+*.md
+*.yml
+*.yaml
+
+# Not app code: hand-written pages and the legacy backend (spec 008).
+site/
+legal/
+supabase/
+research/

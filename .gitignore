@@ -1,28 +1,56 @@
-# Xcode
-build/
-DerivedData/
-*.pbxuser
-!default.pbxuser
-*.mode1v3
-!default.mode1v3
-*.mode2v3
-!default.mode2v3
-*.perspectivev3
-!default.perspectivev3
-xcuserdata/
-*.xccheckout
-*.moved-aside
-*.hmap
-*.ipa
-*.dSYM.zip
-*.dSYM
+# dependencies
+node_modules/
 
-# Swift Package Manager
-.build/
-.swiftpm/
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
 
 # macOS
 .DS_Store
+*.pem
 
-# Cloudflare Pages
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# generated native folders
+/ios
+/android
+
+# Firebase credentials (per-environment)
+google-services.json
+GoogleService-Info.plist
+.env
+
+# Firebase emulator local state
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# jest coverage output
+coverage/
+
+# Cloudflare Pages (site/)
 .wrangler/

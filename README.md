@@ -1,6 +1,8 @@
 # Top Weight
 
-A fast iOS fitness logger for **multiple people**: pick a user and exercise, enter a session, save. Built with **SwiftUI** and **SwiftData** for on-device persistence, with **personal bests**, **history**, and **progress charts**.
+A fast workout logger for **families training together**: pick a person and an exercise, enter the set, save, switch to the next person. Personal bests, history, and progress charts per person, plus a chart comparing the family.
+
+> **Status: being rewritten.** v1.0 shipped as a native iOS app (Swift, SwiftUI, SwiftData, optional Supabase sync). It is being rebuilt with **Expo (React Native) + TypeScript + Firebase** for iOS, web and Android, the same stack as the sibling projects `da2` and `cheap`. Plan and progress: [`specs/README.md`](specs/README.md). The feature list below describes v1.0, which the rewrite ports feature for feature. The Swift sources are in git history (last Swift commit `83dd5eb`).
 
 ---
 
@@ -58,85 +60,53 @@ A fast iOS fitness logger for **multiple people**: pick a user and exercise, ent
 
 ---
 
-## Stack and target
+## Stack
 
 | Item | Detail |
 |------|--------|
-| Platform | iOS **26** |
-| Language / UI | **Swift 6**, **SwiftUI** |
-| Persistence | **SwiftData** (`User`, `Exercise`, `WorkoutRecord`, `PersonalBest`) |
-| Charts | **Swift Charts** (Evolution tab) |
-| Project | Xcode **26**; `project.yml` for **XcodeGen** (`xcodegen generate`) |
-
-Primary design goal from the original spec: **minimal friction** — no mandatory onboarding; add users and exercises from the record flow as needed.
+| App | **Expo 57** (React Native 0.86) + **TypeScript**, `react-native-web` for web |
+| Backend | **Firebase**: Auth, Firestore (offline cache), Storage |
+| State | **Zustand** |
+| Tests | Jest + React Native Testing Library; security rules on the Firebase emulator |
+| Builds | **EAS Build / Submit / Update** for iOS; Firebase Hosting for web |
+| CI | GitHub Actions: typecheck, ESLint, Prettier, web export, unit, rules |
 
 ---
 
-## Data model (SwiftData)
+## Getting started
 
-| Model | Role |
-|-------|------|
-| **User** | `id`, `name`, `createdAt`, optional `photoData` / `avatarSymbol`; cascade-deletes related records. |
-| **Exercise** | `id`, `name`, `exerciseType` (strength, distance, repsOnly, timed), `createdAt`; cascade-deletes related records. |
-| **WorkoutRecord** | `weight`, `reps`, `series`, `date`; optional `distance`, `isIndoor`, `seconds`; links to `User` and `Exercise`. |
-| **PersonalBest** | Cached best stats per **user + exercise**; updated on save/edit/delete via `PersonalBest.recompute`. |
+Requires Node 22+ (CI uses 26) and, for the rules tests, a JDK 21+.
+
+```bash
+npm install
+npm test             # unit/component tests
+npm run test:rules   # Firestore/Storage rules on the local emulator
+npm run web          # run in the browser
+```
+
+The app uses native Firebase modules, so on iOS/Android it needs a **custom dev client** (`eas build --profile development`), not Expo Go.
+
+### Firebase project (one-time)
+
+Not created yet. When it is:
+
+1. Create a Firebase project, enable **Authentication** (Google, Apple, Email/Password), **Firestore** and **Storage**.
+2. Add an iOS app with bundle id `com.topweight.app` and save `GoogleService-Info.plist` in the repo root (gitignored). Same for Android (`google-services.json`) when needed.
+3. For web, put the web app's config in `.env` as `EXPO_PUBLIC_FIREBASE_API_KEY`, `…_AUTH_DOMAIN`, `…_PROJECT_ID`, `…_STORAGE_BUCKET`, `…_MESSAGING_SENDER_ID`, `…_APP_ID` (gitignored).
+4. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
+5. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
 
 ---
 
 ## Repository layout
 
 ```
-TopWeight/
-├── TopWeightApp.swift          # App entry, modelContainer
-├── Models/
-│   ├── User.swift
-│   ├── Exercise.swift          # ExerciseType
-│   ├── WorkoutRecord.swift
-│   └── PersonalBest.swift
-└── Views/
-    ├── MainTabView.swift       # Record | History | Tops | Evolution
-    ├── RecordView.swift
-    ├── HistoryView.swift
-    ├── TopsView.swift
-    ├── EvolutionView.swift
-    ├── Components/             # StepperField, avatars, pickers, glass helper
-    └── Sheets/                 # User / exercise / workout edit
+App.tsx, index.ts        # app entry
+src/                     # app code (features, components, theme) + __tests__
+firebase/tests/          # security rules tests (emulator)
+firestore.rules, storage.rules
+specs/                   # numbered specs: the source of truth for features
+site/, legal/            # marketing page and privacy policy
+screenshots/, research/  # App Store screenshots (v1.0), competitor matrix
+supabase/                # legacy v1.0 backend, removed after the data migration (spec 008)
 ```
-
----
-
-## Building
-
-1. Install [XcodeGen](https://github.com/yonaskolb/XcodeGen) if needed.
-2. From the repo root: `xcodegen generate`
-3. Open `TopWeight.xcodeproj` in Xcode 26, select a destination, **Run**.
-
----
-
-## Device testing (iPhone)
-
-Deploying to a physical device is the best way to validate haptics, materials, and one-handed layout.
-
-1. Connect the device, trust the computer if prompted.
-2. In Xcode: **Product → Destination** → your iPhone.
-3. **Product → Run** (⌘R). If needed: **Settings → General → VPN & Device Management** → trust the developer app.
-
-**Tip:** If install fails, confirm the device runs **iOS 26+** and signing uses your **Team** under **Signing & Capabilities**.
-
----
-
-## Roadmap ideas (not in the app yet)
-
-- iCloud / CloudKit sync  
-- Apple Watch companion  
-- Social sharing, workout templates, unit toggle (e.g. lbs)  
-- Broader use of system **Liquid Glass** APIs where you standardize on `.glassEffect()`
-
----
-
-## Success criteria (current app)
-
-- Log a workout in a **small number of taps** after users and exercises exist.
-- **No forced setup** before the first record.
-- **Reliable local data**: SwiftData survives relaunch; personal bests stay consistent after edits and deletes.
-- **Visibility:** history by day, bests per user, and a simple **evolution** chart per exercise.
