@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Spec 001 / 003: an account's files live under users/{uid}/ and only that
+// account can touch them. Size and content-type limits for profile photos
+// are added by spec 003.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

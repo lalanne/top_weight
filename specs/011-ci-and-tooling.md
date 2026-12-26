@@ -1,6 +1,6 @@
 # 011 — Continuous Integration, Lint & Format
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-26; criteria 1–5 pending a first CI run on GitHub)
 **Depends on:** 000
 
 ## Purpose
@@ -44,3 +44,23 @@ in place.
 Workflow runs on the scaffold PR, plus one deliberately broken commit per
 job (reverted), recorded in Verification results. Tooling tests in
 `src/tooling/__tests__/`, as in `cheap`.
+
+## Verification results
+
+Scaffold commit, 2026-12-26, run locally in a Linux container (Node 22):
+
+- `npx tsc --noEmit` clean; `npm run lint` clean (0 warnings);
+  `npm run format:check` clean.
+- `npm test`: 27 tests pass. `src/tooling/__tests__/` covers the ESLint
+  and Prettier configs, the CI lint job's place before `unit`, and the
+  Husky + lint-staged wiring (criteria 2, 6). It also checks that
+  `site/`, `legal/`, `supabase/` are excluded from Prettier: the first
+  `prettier --write .` here reformatted the hand-written HTML in `site/`
+  and `legal/`, which was reverted.
+- `npm run test:rules`: 8 rules tests pass on the Firestore + Storage
+  emulators (`demo-top-weight`). With the rules temporarily opened to
+  everyone, 3 of them fail, so they do detect a leak (reverted).
+- `npx expo export -p web` builds. The exported page renders in headless
+  Chromium with no page errors.
+- Not yet verified: the workflow itself on GitHub (criteria 1–5). No PR
+  has been opened yet, so it hasn't run.

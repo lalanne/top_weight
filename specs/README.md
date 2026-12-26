@@ -32,15 +32,16 @@ Rules:
 | 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | approved |
 | 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | approved |
 | 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | approved |
-| 011 | [CI, lint & format](011-ci-and-tooling.md) | approved |
+| 011 | [CI, lint & format](011-ci-and-tooling.md) | implemented (criteria 1–5 pending first CI run) |
 
 Status values: `draft` → `approved` → `implemented` → `verified`.
 
 ## Build order
 
-1. **Scaffold** (not a spec): Expo app, Firebase wiring, Jest + emulator
-   config copied from `cheap`. Deletes the Swift project. **011** lands in
-   the same PR so CI covers everything after it.
+1. ✅ **Scaffold** (not a spec, done 2026-12-26): Expo app, Firebase
+   wiring, Jest + emulator config copied from `cheap`. Deleted the Swift
+   project. **011** landed in the same commit so CI covers everything
+   after it.
 2. **002** design system, then **001** auth (its data and rules layers
    can be built in parallel with 002; its screen waits for 002).
 3. **003 → 004 → 005 → 006 → 007**: feature parity with the Swift app.

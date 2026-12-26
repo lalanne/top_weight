@@ -4,66 +4,64 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Top Weight is an iOS fitness logger for multiple people: pick a user and exercise, enter a session, save. Built with SwiftUI and SwiftData for on-device persistence, with personal bests, history, evolution charts, and a compare-users chart.
+Top Weight is a fitness logger for multiple people: pick a profile and exercise, enter a session, save. Personal bests, history, evolution charts, and a compare-profiles chart.
 
-**Target audience / product focus:** families training together, not general multi-tenant fitness tracking. The core scenario is a parent working out alongside their kids and logging everyone's sets in the same session — e.g. a dad doing a workout with his three children needs to quickly register his own weight/reps/series and then each child's, exercise by exercise, without friction. This is why the app is built around fast user-switching (Record screen remembers last user/exercise but makes changing user a one-tap action) and per-user personal bests/history/evolution rather than a single-profile design. Favor UX decisions that keep switching between a small household's worth of profiles fast (few taps, no re-entering shared context like the exercise) over features aimed at gyms, trainers, or large rosters.
+**Target audience / product focus:** families training together, not general multi-tenant fitness tracking. The core scenario is a parent working out alongside their kids and logging everyone's sets in the same session — e.g. a dad doing a workout with his three children needs to quickly register his own weight/reps/series and then each child's, exercise by exercise, without friction. This is why the app is built around fast profile-switching (Record remembers the last profile/exercise but makes changing profile a one-tap action that keeps the exercise) and per-profile personal bests/history/evolution rather than a single-profile design. Favor UX decisions that keep switching between a small household's worth of profiles fast (few taps, no re-entering shared context like the exercise) over features aimed at gyms, trainers, or large rosters.
 
-## Rewrite in progress (Swift → Expo + Firebase)
+## Status: mid-rewrite (Swift → Expo + Firebase)
 
-The app is being rewritten on the same stack and process as the sibling
-projects `lalanne/da2` and `lalanne/cheap`: Expo (React Native) + TypeScript,
-Firebase (Auth, Firestore, Storage), Zustand, Jest, spec-first + test-first.
-Read `specs/README.md` and `specs/000-overview.md` first. **No new feature
-code without an approved spec.** The Swift sections below describe the
-current app, which the specs port feature for feature. They are replaced
-once the scaffold lands.
+v1.0 shipped as a native Swift/SwiftUI/SwiftData app with optional Supabase sync. It is being rebuilt on the same stack and process as the author's sibling projects `lalanne/da2` and `lalanne/cheap`. The Swift sources were deleted in the scaffold commit and remain in git history (last Swift commit: `83dd5eb`) — read them there to check how the old app behaved. `supabase/` stays until the data migration (spec 008) has run.
+
+Read `specs/README.md` (index, build order, decisions) and `specs/000-overview.md` first.
+
+## Spec-Driven Development — the core rule
+
+**No feature code without an approved spec.** Specs in `specs/` are the source of truth — edit the spec first when requirements change, and discuss scope on the spec, not in chat or code. Each spec has Given/When/Then acceptance criteria and a Verification plan mapping each criterion to a test. Lifecycle `draft → approved → implemented → verified`, tracked in the `specs/README.md` index (keep it updated). Implement one spec at a time, in the build order in `specs/README.md`.
+
+## Test-first — how every change is made
+
+No implementation code without a test that fails first and covers it — features, bug fixes, cosmetic fixes alike. Use whichever layer actually exercises the change:
+
+1. **Unit / component** (`src/**/__tests__/`) — Jest + `jest-expo` + React Native Testing Library, Firebase mocked. In RNTL 14 `render` is async: `await render(...)`. When a bug lives in how a third-party SDK is called, assert the *exact* call arguments, on both the native and web implementation.
+2. **Rules** (`firebase/tests/`) — Firestore/Storage security rules via `@firebase/rules-unit-testing` against the local emulator under the `demo-top-weight` project id, never a real project.
+3. **E2E** — not set up. Add it only when a spec's Verification plan genuinely needs it.
+
+When you can show a regression test would have caught the bug (temporarily revert the fix, watch it fail), do it and say so — never leave the revert in.
 
 ## Commands
 
-The project source lives under `TopWeight/` and the Xcode project is generated from `project.yml` via XcodeGen — do not hand-edit `TopWeight.xcodeproj/project.pbxproj`; regenerate it instead.
-
 ```bash
-# Regenerate the Xcode project after adding/removing/renaming Swift files
-xcodegen generate
-
-# Build from the CLI (adjust destination to an installed simulator)
-xcodebuild -project TopWeight.xcodeproj -scheme TopWeight -destination 'platform=iOS Simulator,name=iPhone 17' build
+npm start              # Expo dev server (needs a custom dev client, not Expo Go: native Firebase modules)
+npm run web            # web in the browser
+npm run typecheck      # tsc --noEmit (tests excluded)
+npm test               # Jest unit/component; one file: npm test -- src/__tests__/App.test.tsx
+npm run test:rules     # Firestore/Storage rules on the emulator (needs a JDK 21+)
+npm run lint           # ESLint, zero warnings allowed
+npm run format         # Prettier write; format:check in CI
+npx expo export -p web # web bundle into dist/
 ```
 
-There is no test target and no linter/formatter config in this repo. When adding new Swift files, always run `xcodegen generate` afterward since `project.yml` globs `TopWeight/**/*.swift` — new files won't appear in Xcode/build until regenerated.
+A Husky pre-commit hook runs lint-staged (ESLint fix + Prettier) on staged files.
 
-Primary workflow is still opening `TopWeight.xcodeproj` in Xcode 26 and running on a simulator or device (see README's "Device testing" section for on-device signing/trust steps).
+CI (`.github/workflows/ci.yml`, spec 011): typecheck, lint, format-check and web export in parallel → unit tests with coverage → rules tests on the emulator. No secrets, no real Firebase project.
 
-## Architecture
+## Architecture (target — see specs 001–007)
 
-### Data model (SwiftData)
+- **Expo (React Native) + TypeScript**, one codebase for iOS, web (`react-native-web`) and Android. Platform-specific code uses `*.native.ts` / `*.web.ts` pairs (tsconfig `moduleSuffixes` resolves `.native` first for type-checking).
+- **Firebase**: Auth (Google, Apple, email/password; no email verification), Firestore with offline persistence, Storage for profile photos. Native uses `@react-native-firebase/*`; web uses the `firebase` JS SDK (`src/firebase/firebaseApp.ts`, configured from `EXPO_PUBLIC_FIREBASE_*` env vars and degrading to `null` when they're unset).
+- All of an account's data lives under `users/{uid}/` — `profiles`, `exercises`, `workouts`. Rules: owner-only.
+- **State:** Zustand stores over repository interfaces (`subscribe/create/update/delete`), with native and web repository implementations, following `cheap`'s `src/<feature>/{store.ts, providers/}` layout.
+- **Personal bests are derived, not stored** (spec 006). `workoutScore` in `src/workouts/metrics.ts` is the *only* place a per-exercise-type score is computed; Tops and the charts both use it. Don't reintroduce a cached personal-best collection or a second copy of the metric.
+- **Design system** (spec 002): screens use tokens from `src/theme/tokens.ts` and primitives from `src/components/` only — no raw colors or sizes in screen code. Haptics go through `src/haptics.ts` (no-op on web). Selection changes, stepper taps and saves have haptic feedback.
+- Native config: `app.json` + `app.config.js`. `GoogleService-Info.plist` / `google-services.json` are gitignored; on EAS they come from file env vars (`GOOGLE_SERVICE_INFO_PLIST`, `GOOGLE_SERVICES_JSON`). Bundle id `com.topweight.app` (the existing App Store record).
 
-Four `@Model` classes in `TopWeight/Models/`, wired into a single `modelContainer` in `TopWeightApp.swift`:
+## Other folders
 
-- **User** — profile (name, optional photo or SF Symbol avatar). Cascade-deletes its `WorkoutRecord`s.
-- **Exercise** — has an `exerciseType` (`strength`, `distance`, `repsOnly`, `timed`) stored as a raw string (`exerciseTypeRawValue`) with a computed enum wrapper — follow this pattern (raw-value-backed property + computed enum) if adding new persisted enums, since SwiftData models need default values for schema migration. Cascade-deletes its `WorkoutRecord`s.
-- **WorkoutRecord** — the actual logged set/session. Not all fields apply to all exercise types (e.g. `distance`/`isIndoor` only for distance exercises, `seconds` only for timed); `weight`/`reps`/`series` are always present but zeroed/unused for types that don't need them.
-- **PersonalBest** — one cached row per (user, exercise) pair holding the best-ever stats. This is a derived/denormalized cache, not source of truth — `WorkoutRecord` is authoritative.
+- `site/`, `legal/` — marketing page and privacy policy (hand-written HTML, excluded from Prettier).
+- `screenshots/`, `research/` — App Store screenshots of the Swift app and a competitor matrix.
+- `supabase/` — legacy backend schema, kept until spec 008's cut-over.
+- `.claude/agents/app-store-publisher.md` — written for the Swift/Xcode project; needs rewriting for EAS before it's useful again.
 
-**Critical invariant:** `PersonalBest` is never computed ad hoc from the UI layer. Every save, edit, or delete of a `WorkoutRecord` must call `PersonalBest.recompute(modelContext:user:exercise:)` (in `Models/PersonalBest.swift`) for the affected user+exercise pair afterward, or the cached best silently goes stale. The "best" definition depends on `exercise.exerciseType`:
-  - strength → max training volume (`weight * reps * series`)
-  - distance → max `distance`
-  - repsOnly → max `reps * series`
-  - timed → max `seconds * series`
+## Git
 
-  The same per-type metric logic is duplicated as `Exercise.chartMetricValue(for:)` in `Models/Exercise.swift` for the Evolution/Compare charts — when adding a new exercise type or changing how a type's "best"/metric is derived, update both `PersonalBest.recompute` and `chartMetricValue` together, they must stay in sync.
-
-  `PersonalBest.migrateFromExistingRecords` backfills/repairs rows from `WorkoutRecord` history (used opportunistically, e.g. when Tops opens) and is idempotent — it only does work if PersonalBests are missing or have a nil `topDate`.
-
-### Views (`TopWeight/Views/`)
-
-`MainTabView` is the root, a 5-tab `TabView`: Record, History, Tops, Evolution, Compare. Each top-level view is its own file. `Sheets/` holds modal editors (user manager, exercise manager, edit workout). `Components/` holds shared UI (avatar rendering/pickers, stepper fields, the `glassBackground` material helper).
-
-- **RecordView** adapts its input fields to the selected exercise's `exerciseType` (weight/reps/series vs. distance+indoor/outdoor vs. reps-only vs. timed). It remembers the last-selected user and exercise across launches via `UserDefaults` (not SwiftData) — this is intentionally separate from persisted workout data.
-- **EvolutionView** and **CompareEvolutionView** both build Swift Charts line charts using `Exercise.chartMetricValue`/`chartYAxisLabel`; Compare overlays multiple users on the same exercise. Picker options are limited to user/exercise combinations that already have at least one `WorkoutRecord`.
-- **HistoryView** groups records by day; deleting a row must trigger `PersonalBest.recompute` for that row's user+exercise, since deleting the record that held the current best changes what the best is.
-
-### UI conventions
-
-- Frosted-glass panels use `.ultraThinMaterial` via the `glassBackground(cornerRadius:)` helper (`Components/GlassModifier.swift`), not `.glassEffect()` directly — `.glassEffect()` is iOS 26+ Liquid Glass and is called out in code as an intentional future swap point, not yet standardized on.
-- Haptic feedback accompanies selection changes, stepper taps, and saves — preserve this when touching those interactions.
+Work on a branch, never commit to `main` directly.
