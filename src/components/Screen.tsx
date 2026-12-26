@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, spacing, typography } from '../theme/tokens';
 
 type ScreenProps = {
   title?: string;
+  /** Shown at the end of the title row, e.g. the account button. */
+  headerRight?: ReactNode;
   children: ReactNode;
   testID?: string;
 };
@@ -13,7 +15,7 @@ type ScreenProps = {
 // Every top-level screen renders through here: safe-area top inset, a
 // large title, keyboard avoidance, and tap-outside / drag to dismiss the
 // keyboard (cheap learned the last two the hard way on a real device).
-export function Screen({ title, children, testID }: ScreenProps) {
+export function Screen({ title, headerRight, children, testID }: ScreenProps) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -31,10 +33,13 @@ export function Screen({ title, children, testID }: ScreenProps) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {title ? (
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
+        {title || headerRight ? (
+          <View style={styles.titleRow}>
+            <Text accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+            {headerRight}
+          </View>
         ) : null}
         {children}
       </ScrollView>
@@ -51,7 +56,9 @@ const styles = StyleSheet.create({
   },
   // Phone-width layout on web (spec 010): don't stretch across a monitor.
   webContent: { maxWidth: 560, width: '100%', alignSelf: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: {
+    flexShrink: 1,
     fontSize: typography.size.display,
     fontWeight: typography.weight.bold,
     color: colors.ink,

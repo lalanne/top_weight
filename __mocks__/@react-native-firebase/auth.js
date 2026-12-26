@@ -7,10 +7,14 @@ module.exports = {
     .fn()
     .mockRejectedValue(new Error('signInWithCredential is not mocked in this test')),
   signOut: jest.fn().mockResolvedValue(undefined),
+  deleteUser: jest.fn().mockRejectedValue(new Error('deleteUser is not mocked in this test')),
+  AppleAuthProvider: {
+    credential: jest.fn((token, nonce) => ({ token, nonce })),
+  },
   GoogleAuthProvider: {
     credential: jest.fn((idToken) => ({ idToken })),
   },
-  // Spec 014 — email/password:
+  // Email/password:
   createUserWithEmailAndPassword: jest
     .fn()
     .mockRejectedValue(new Error('createUserWithEmailAndPassword is not mocked in this test')),

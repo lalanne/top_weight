@@ -11,5 +11,6 @@ module.exports = {
   putFile: notMocked('putFile'),
   writeToFile: notMocked('writeToFile'),
   deleteObject: notMocked('deleteObject'),
+  listAll: notMocked('listAll'),
   getDownloadURL: notMocked('getDownloadURL'),
 };

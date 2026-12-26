@@ -10,6 +10,8 @@ jest.mock('firebase/app', () => ({
   initializeApp: mockInitializeApp,
 }));
 jest.mock('firebase/auth', () => ({ getAuth: mockGetAuth }));
+jest.mock('firebase/firestore', () => ({ getFirestore: jest.fn(() => ({ kind: 'db' })) }));
+jest.mock('firebase/storage', () => ({ getStorage: jest.fn(() => ({ kind: 'storage' })) }));
 
 describe('firebaseApp (web SDK)', () => {
   const saved = { ...process.env };
@@ -25,6 +27,8 @@ describe('firebaseApp (web SDK)', () => {
       const mod = require('../firebaseApp');
       expect(mod.app).toBeNull();
       expect(mod.auth).toBeNull();
+      expect(mod.db).toBeNull();
+      expect(mod.storage).toBeNull();
     });
     expect(mockInitializeApp).not.toHaveBeenCalled();
   });
@@ -42,6 +46,9 @@ describe('firebaseApp (web SDK)', () => {
       const mod = require('../firebaseApp');
       expect(mod.app).not.toBeNull();
       expect(mod.auth).toEqual({ kind: 'auth' });
+      // Spec 001: account deletion needs Firestore and Storage on web too.
+      expect(mod.db).toEqual({ kind: 'db' });
+      expect(mod.storage).toEqual({ kind: 'storage' });
     });
     expect(mockInitializeApp).toHaveBeenCalledWith({
       apiKey: 'key',
