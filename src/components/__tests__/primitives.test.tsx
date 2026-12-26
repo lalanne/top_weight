@@ -7,6 +7,8 @@ import { Card } from '../Card';
 import { EmptyState } from '../EmptyState';
 import { Input } from '../Input';
 import { Picker } from '../Picker';
+import { AvatarChooser } from '../AvatarChooser';
+import { IconButton } from '../IconButton';
 import { Screen } from '../Screen';
 import { SegmentedControl } from '../SegmentedControl';
 
@@ -138,5 +140,29 @@ describe('EmptyState', () => {
     await render(<EmptyState icon="dumbbell" title="No workouts yet" message="Log one." />);
     expect(screen.getByText('No workouts yet')).toBeTruthy();
     expect(screen.getByText('Log one.')).toBeTruthy();
+  });
+});
+
+describe('IconButton', () => {
+  it('is an accessible button with a label', async () => {
+    const onPress = jest.fn();
+    await render(<IconButton icon="plus" label="Add profile" onPress={onPress} testID="b" />);
+    expect(screen.getByLabelText('Add profile')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('b'));
+    expect(onPress).toHaveBeenCalled();
+  });
+});
+
+describe('AvatarChooser (spec 003)', () => {
+  it('offers no avatar plus the ten presets and reports the choice', async () => {
+    const onChange = jest.fn();
+    await render(<AvatarChooser value="star" onChange={onChange} />);
+    expect(screen.getAllByTestId(/^avatar-/)).toHaveLength(11);
+    expect(screen.getByTestId('avatar-star')).toBeSelected();
+    expect(screen.getByTestId('avatar-none')).not.toBeSelected();
+    await fireEvent.press(screen.getByTestId('avatar-trophy'));
+    expect(onChange).toHaveBeenCalledWith('trophy');
+    await fireEvent.press(screen.getByTestId('avatar-none'));
+    expect(onChange).toHaveBeenLastCalledWith(null);
   });
 });

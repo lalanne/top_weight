@@ -1,6 +1,11 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 
 // Web Firebase SDK setup (native uses @react-native-firebase, configured by
@@ -20,14 +25,17 @@ const firebaseConfig = {
 // loads; only signing in fails until a real Firebase project is configured.
 export let app: FirebaseApp | null;
 export let auth: Auth | null;
-// Offline persistence is configured by spec 003 when the data layer lands.
 export let db: Firestore | null;
 export let storage: FirebaseStorage | null;
 try {
   if (!firebaseConfig.apiKey) throw new Error('Firebase web config is not set');
   app = getApps().length ? getApp() : initializeApp(firebaseConfig);
   auth = getAuth(app);
-  db = getFirestore(app);
+  // Offline cache in IndexedDB (spec 000: works offline once loaded),
+  // shared between tabs so two open tabs don't fight over it.
+  db = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  });
   storage = getStorage(app);
 } catch {
   app = null;

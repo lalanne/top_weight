@@ -25,4 +25,14 @@ describe('app config', () => {
       ]),
     );
   });
+
+  it('explains photo and camera access for profile photos (spec 003)', () => {
+    const picker = expo.plugins.find(
+      (p: string | [string, unknown]) => Array.isArray(p) && p[0] === 'expo-image-picker',
+    );
+    expect(picker[1]).toEqual({
+      photosPermission: 'Top Weight uses your photos to set a profile picture.',
+      cameraPermission: 'Top Weight uses the camera to take a profile picture.',
+    });
+  });
 });

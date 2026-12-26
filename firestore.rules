@@ -3,17 +3,65 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Spec 001: any signed-in account owns everything under its own
     // users/{uid}. No email_verified check — Top Weight doesn't require
-    // email verification (decided 2026-12-26), unlike cheap. Per-collection
-    // field validation is added by the specs that introduce each
-    // collection (003, 004).
+    // email verification (decided 2026-12-26), unlike cheap.
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Spec 003, criterion 2: same bounds as src/data/validateName.ts.
+    function validName(name) {
+      return name is string && name.size() > 0 && name.size() <= 50 && name.matches('.*\\S.*');
+    }
+
+    // createdAt is the server's on create and never changes afterwards;
+    // updatedAt is the server's on every write.
+    function validTimestamps() {
+      return request.resource.data.updatedAt == request.time
+        && (resource == null
+          ? request.resource.data.createdAt == request.time
+          : request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // Spec 003: the ten preset avatar keys (table in the spec).
+    function validAvatar(icon) {
+      return icon == null || icon in ['person', 'personCircle', 'run', 'strength', 'dumbbell',
+        'heart', 'star', 'bolt', 'flame', 'trophy'];
+    }
+
+    function validProfile(uid, profileId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'avatarIcon', 'photoPath', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'avatarIcon', 'photoPath', 'createdAt', 'updatedAt'])
+        && validName(d.name)
+        && validAvatar(d.avatarIcon)
+        && (d.photoPath == null || d.photoPath == 'users/' + uid + '/profiles/' + profileId + '.jpg')
+        && validTimestamps();
+    }
+
+    function validExercise() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'type', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'type', 'createdAt', 'updatedAt'])
+        && validName(d.name)
+        && d.type in ['strength', 'distance', 'repsOnly', 'timed']
+        && validTimestamps();
     }
 
     match /users/{uid} {
       allow read, write: if isOwner(uid);
 
-      match /{document=**} {
+      match /profiles/{profileId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validProfile(uid, profileId);
+      }
+
+      match /exercises/{exerciseId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validExercise();
+      }
+
+      // Field validation for workouts arrives with spec 004.
+      match /workouts/{workoutId} {
         allow read, write: if isOwner(uid);
       }
     }

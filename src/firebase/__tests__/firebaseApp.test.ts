@@ -10,7 +10,12 @@ jest.mock('firebase/app', () => ({
   initializeApp: mockInitializeApp,
 }));
 jest.mock('firebase/auth', () => ({ getAuth: mockGetAuth }));
-jest.mock('firebase/firestore', () => ({ getFirestore: jest.fn(() => ({ kind: 'db' })) }));
+const mockInitializeFirestore = jest.fn((_app: unknown, _settings: unknown) => ({ kind: 'db' }));
+jest.mock('firebase/firestore', () => ({
+  initializeFirestore: (app: unknown, settings: unknown) => mockInitializeFirestore(app, settings),
+  persistentLocalCache: (opts: object) => ({ kind: 'persistent', ...opts }),
+  persistentMultipleTabManager: () => ({ kind: 'multi-tab' }),
+}));
 jest.mock('firebase/storage', () => ({ getStorage: jest.fn(() => ({ kind: 'storage' })) }));
 
 describe('firebaseApp (web SDK)', () => {
@@ -48,6 +53,10 @@ describe('firebaseApp (web SDK)', () => {
       expect(mod.auth).toEqual({ kind: 'auth' });
       // Spec 001: account deletion needs Firestore and Storage on web too.
       expect(mod.db).toEqual({ kind: 'db' });
+      // Spec 000 / 004: works offline once loaded — IndexedDB cache, shared across tabs.
+      expect(mockInitializeFirestore).toHaveBeenCalledWith(mod.app, {
+        localCache: { kind: 'persistent', tabManager: { kind: 'multi-tab' } },
+      });
       expect(mod.storage).toEqual({ kind: 'storage' });
     });
     expect(mockInitializeApp).toHaveBeenCalledWith({

@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import App from '../../App';
 import { makeFakeAuth } from '../auth/__tests__/helpers/fakeAuth';
+import { useExercisesStore } from '../exercises/store';
+import { useProfilesStore } from '../profiles/store';
 
 jest.mock('expo-apple-authentication', () => {
   const { Pressable } = require('react-native');
@@ -41,6 +43,20 @@ describe('App sign-in gate', () => {
     await act(async () => mockAuth.emit(null));
     expect(screen.getByTestId('sign-in-screen')).toBeTruthy();
     expect(screen.queryByTestId('tab-record')).toBeNull();
+  });
+
+  it('syncs profiles and exercises while signed in, and stops on sign-out (spec 003)', async () => {
+    const startProfiles = jest.spyOn(useProfilesStore.getState(), 'start');
+    const stopProfiles = jest.spyOn(useProfilesStore.getState(), 'stop');
+    const startExercises = jest.spyOn(useExercisesStore.getState(), 'start');
+    const stopExercises = jest.spyOn(useExercisesStore.getState(), 'stop');
+    await render(<App />);
+    await act(async () => mockAuth.emit(signedInUser));
+    expect(startProfiles).toHaveBeenCalledWith('u1');
+    expect(startExercises).toHaveBeenCalledWith('u1');
+    await act(async () => mockAuth.emit(null));
+    expect(stopProfiles).toHaveBeenCalled();
+    expect(stopExercises).toHaveBeenCalled();
   });
 
   it('goes back to sign-in after signing out from Account (criterion 7)', async () => {
