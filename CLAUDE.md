@@ -8,6 +8,16 @@ Top Weight is an iOS fitness logger for multiple people: pick a user and exercis
 
 **Target audience / product focus:** families training together, not general multi-tenant fitness tracking. The core scenario is a parent working out alongside their kids and logging everyone's sets in the same session — e.g. a dad doing a workout with his three children needs to quickly register his own weight/reps/series and then each child's, exercise by exercise, without friction. This is why the app is built around fast user-switching (Record screen remembers last user/exercise but makes changing user a one-tap action) and per-user personal bests/history/evolution rather than a single-profile design. Favor UX decisions that keep switching between a small household's worth of profiles fast (few taps, no re-entering shared context like the exercise) over features aimed at gyms, trainers, or large rosters.
 
+## Rewrite in progress (Swift → Expo + Firebase)
+
+The app is being rewritten on the same stack and process as the sibling
+projects `lalanne/da2` and `lalanne/cheap`: Expo (React Native) + TypeScript,
+Firebase (Auth, Firestore, Storage), Zustand, Jest, spec-first + test-first.
+Read `specs/README.md` and `specs/000-overview.md` first. **No new feature
+code without an approved spec.** The Swift sections below describe the
+current app, which the specs port feature for feature. They are replaced
+once the scaffold lands.
+
 ## Commands
 
 The project source lives under `TopWeight/` and the Xcode project is generated from `project.yml` via XcodeGen — do not hand-edit `TopWeight.xcodeproj/project.pbxproj`; regenerate it instead.
