@@ -26,7 +26,7 @@ Rules:
 | 002 | [Design system & visual language](002-design-system.md) | implemented |
 | 003 | [Profiles & exercises](003-profiles-and-exercises.md) | implemented |
 | 004 | [Record a workout](004-record-workout.md) | implemented |
-| 005 | [History](005-history.md) | approved |
+| 005 | [History](005-history.md) | implemented (criterion 5 with 006) |
 | 006 | [Personal bests (Tops)](006-personal-bests.md) | approved |
 | 007 | [Evolution & Compare charts](007-evolution-and-compare.md) | approved |
 | 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | approved |

@@ -1,6 +1,6 @@
 # 005 — History
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-27); criterion 5 is verified with spec 006
 **Depends on:** 004
 
 ## User stories
@@ -33,6 +33,23 @@ Ports today's `HistoryView` and `EditWorkoutSheet`.
 - Personal bests and charts update by themselves after an edit or delete,
   since they're derived (spec 006).
 
+## Decided while building
+
+- **Web shows Edit and Delete as buttons** at the end of each row rather
+  than in a menu: one tap, no hidden actions, and the same delete with a
+  medium haptic. Native swipes, using `react-native-gesture-handler`'s
+  `Swipeable`; the row also offers Edit and Delete as screen-reader
+  actions.
+- **The summary follows the exercise's current type**, as Tops will
+  (spec 003: workouts are scored under the new type). A field the workout
+  lacks shows as 0, and the edit sheet starts it at the type's default.
+- **Editing can't move a workout into the future**, as in Record.
+- **A failed edit or delete** shows "Couldn't save your change" in a
+  banner, like the managers; edits and deletes don't wait for the server.
+- **Criterion 5 is verified with spec 006.** Nothing here stores a best,
+  so there's nothing to update; the test needs Tops and `workoutScore`,
+  which spec 006 builds.
+
 ## Acceptance criteria
 
 1. **Given** workouts on three different days, **then** three sections
@@ -58,3 +75,19 @@ Ports today's `HistoryView` and `EditWorkoutSheet`.
 | 3, 4 | Unit + component | Repository update/delete call shape; edit sheet test. |
 | 5 | Unit | Derived-best test: remove the best workout, best becomes the runner-up. |
 | 6 | Component | Empty state. |
+
+## Verification results (2026-12-27)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `groupByDay.test.ts` with a fixed clock: Today / Yesterday (also across a year boundary) / "Dec 21, 2026", rows newest first. `HistoryScreen.test.tsx` shows the three sections in order. |
+| 2 | ✅ `formatWorkoutSummary.test.ts` per type, including `42.5 kg`; the screen shows each row's avatar, name, time, exercise and summary. |
+| 3 | ✅ `HistoryScreen.test.tsx`: tap → edit → save updates the same document (still four workouts) with a new `updatedAt`, and the row moves to Yesterday. `workoutRepository.test.ts` checks the update call. Emulator: the edit's update passes the rules. |
+| 4 | ✅ Delete removes the document and the row, with a medium haptic and no confirmation; `SwipeRow.test.tsx` covers the actions on native and web. |
+| 5 | ⏳ With spec 006 (Tops doesn't exist yet). |
+| 6 | ✅ The empty state shows with no workouts. |
+
+Not verified yet: swiping on a real device, until the Firebase project
+exists. History can't be reached in the web build without signing in, so
+it was checked by component tests only; the web build loads without
+errors with the new gesture root.

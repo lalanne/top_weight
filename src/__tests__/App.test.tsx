@@ -32,6 +32,11 @@ beforeEach(() => {
 
 // Spec 001, criteria 1, 6, 7: the sign-in gate.
 describe('App sign-in gate', () => {
+  it('wraps the app in a gesture root, for swipe rows (spec 005)', async () => {
+    await render(<App />);
+    expect(screen.getByTestId('gesture-root')).toBeTruthy();
+  });
+
   it('shows a loading screen until the auth state is known', async () => {
     await render(<App />);
     expect(screen.getByTestId('auth-loading')).toBeTruthy();

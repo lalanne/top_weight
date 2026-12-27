@@ -2,6 +2,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useAuthStore } from './src/auth/store';
@@ -48,15 +49,19 @@ function Root() {
 }
 
 export default function App() {
+  // Swipe rows (spec 005) need gesture-handler's root view.
   return (
-    <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <Root />
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.flex} testID="gesture-root">
+      <SafeAreaProvider>
+        <StatusBar style="dark" />
+        <Root />
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   loading: {
     flex: 1,
     alignItems: 'center',

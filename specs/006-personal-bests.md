@@ -79,3 +79,6 @@ measured load time on a large account says so.
 | 2, 3, 5 | Unit | `personalBests.test.ts`. |
 | 4, 6 | Component | `TopsScreen.test.tsx`. |
 | 7 | Unit | Source scan test, as for design tokens. |
+
+Also verifies spec 005 criterion 5: `personalBests.test.ts` removes a
+profile's best workout and the runner-up becomes the best (or none).

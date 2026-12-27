@@ -58,6 +58,11 @@ export function makeFakeFirestore() {
       docs.set(r.path, { ...docs.get(r.path), ...data });
       notify();
     },
+    deleteDoc: async (r: Ref) => {
+      writes.push({ op: 'delete', path: r.path });
+      docs.delete(r.path);
+      notify();
+    },
     writeBatch: () => {
       const ops: (() => void)[] = [];
       return {
