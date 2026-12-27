@@ -1,6 +1,6 @@
 # 010 — Web Deployment (Firebase Hosting)
 
-**Status:** approved (2026-12-26)
+**Status:** implemented in the repo (2026-12-27); criteria 2–3 need the Firebase project and are checked by hand
 **Depends on:** 001
 
 ## Decisions
@@ -21,6 +21,19 @@
 - Phone-width layout only in v1. A wide-screen layout is a later spec if
   wanted.
 
+## Decided while building
+
+- **The app's site is a Hosting target, `app`,** in `firebase.json`. The
+  site id is chosen when the Firebase project exists (`firebase
+  hosting:sites:create <id>`, then `firebase target:apply hosting app
+  <id>`, which records it in `.firebaserc`), so no globally unique name is
+  guessed here. Its `<id>.web.app` domain is added to Auth's authorized
+  domains.
+- **One command:** `npm run deploy:web` = `expo export -p web && firebase
+  deploy --only hosting:app`.
+- `index.html` is never cached and the hashed JS/CSS bundles are cached
+  for a year, so a deploy shows up on the next load.
+
 ## Acceptance criteria
 
 1. **Given** `npx expo export -p web`, **then** the bundle builds with no
@@ -39,3 +52,16 @@
 | 1 | CI | `web-export` job (spec 011). |
 | 2, 3 | Manual | Recorded in Verification results. |
 | 4 | Unit | Covered by spec 002 criterion 4. |
+
+## Verification results
+
+Repo side (2026-12-27):
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ CI's `web-export` job on every PR; locally `npx expo export -p web` builds and the page loads in Chromium with no console errors. |
+| 2, 3 | ⏳ Need the Firebase project: create the site, `npm run deploy:web`, then check Google and email sign-in in Chrome and Safari and live data on all tabs; record here. |
+| 4 | ✅ `haptics.test.ts` (spec 002): every haptic is a no-op on web. |
+
+`hostingConfig.test.ts` checks the SPA rewrite, the `app` target, the
+cache headers and the deploy command.
