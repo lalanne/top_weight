@@ -35,4 +35,58 @@ describe('app config', () => {
       cameraPermission: 'Top Weight uses the camera to take a profile picture.',
     });
   });
+
+  // Spec 009.
+  it('uploads as a newer build of the Swift app’s App Store record', () => {
+    expect(Number(expo.ios.buildNumber)).toBeGreaterThan(2);
+    expect(expo.version).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('declares no non-exempt encryption', () => {
+    expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
+  });
+
+  it('ties OTA updates to the app version, so JS updates only reach matching binaries', () => {
+    expect(expo.runtimeVersion).toEqual({ policy: 'appVersion' });
+  });
+
+  it('takes the Firebase native config files from EAS file env vars when set', () => {
+    jest.isolateModules(() => {
+      process.env.GOOGLE_SERVICE_INFO_PLIST = '/eas/GoogleService-Info.plist';
+      process.env.GOOGLE_SERVICES_JSON = '/eas/google-services.json';
+      try {
+        const fresh = require('../../../app.config.js');
+        expect(fresh.expo.ios.googleServicesFile).toBe('/eas/GoogleService-Info.plist');
+        expect(fresh.expo.android.googleServicesFile).toBe('/eas/google-services.json');
+      } finally {
+        delete process.env.GOOGLE_SERVICE_INFO_PLIST;
+        delete process.env.GOOGLE_SERVICES_JSON;
+      }
+    });
+  });
+});
+
+describe('eas.json (spec 009)', () => {
+  const eas = require('../../../eas.json');
+
+  it('has development, preview and production profiles on their own channels', () => {
+    expect(eas.build.development).toMatchObject({
+      developmentClient: true,
+      channel: 'development',
+    });
+    expect(eas.build.preview).toMatchObject({ channel: 'preview', ios: { distribution: 'store' } });
+    expect(eas.build.production).toMatchObject({ channel: 'production' });
+  });
+
+  it('increments the build number on EAS, never below the app config', () => {
+    expect(eas.cli.appVersionSource).toBe('remote');
+    expect(eas.build.preview.autoIncrement).toBe(true);
+    expect(eas.build.production.autoIncrement).toBe(true);
+  });
+
+  it('submits to Apple team XS3AAHNCSL', () => {
+    for (const profile of ['preview', 'production']) {
+      expect(eas.submit[profile].ios).toMatchObject({ appleTeamId: 'XS3AAHNCSL' });
+    }
+  });
 });

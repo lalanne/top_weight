@@ -287,8 +287,8 @@
     <p class="dek">How we handle your family's workout data — on your device, and if you turn it on, in the cloud.</p>
     <div class="meta">
       <span>Last updated: 17 Jul 2026</span>
-      <span>Version 1.0</span>
-      <span>Applies to: iOS app</span>
+      <span>Version 1.1</span>
+      <span>Applies to: iOS app and web app</span>
     </div>
   </header>
 
@@ -311,76 +311,67 @@
     <div class="tldr">
       <h2>The gist</h2>
       <ul>
-        <li>Top Weight works fully offline by default. <strong>Nothing leaves your phone</strong> unless you turn on cloud backup.</li>
-        <li>Cloud backup is optional. Turning it on creates an account (email + password) and syncs your family's profiles, exercises, and workout history so a new phone can pick up where the old one left off.</li>
+        <li>Top Weight keeps your family's profiles, exercises and workouts in your account so they're on every device you sign in to: iPhone and the web.</li>
+        <li>You sign in with Google, Sign in with Apple, or an email and password. Your data is stored with Firebase, a Google service, and only your account can read or write it.</li>
         <li>We don't run ads, sell data, or use analytics or tracking SDKs.</li>
-        <li>You can permanently delete your cloud account and everything backed up to it, any time, right in the app.</li>
+        <li>You can permanently delete your account and everything in it, any time, right in the app.</li>
       </ul>
     </div>
 
     <section class="clause" id="collect">
       <h2><span class="num">1.</span> Information we collect</h2>
-      <p>What we collect depends entirely on whether you've turned on cloud backup. If you haven't, we collect nothing — the app has no server to send data to.</p>
+      <p>Only what the app needs to sign you in and keep your family's training log.</p>
       <div class="table-wrap">
         <table class="data">
           <thead>
-            <tr><th>Data</th><th>When</th><th>Notes</th></tr>
+            <tr><th>Data</th><th>Notes</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td>Email address &amp; password</td>
-              <td>Only if you create a cloud account</td>
-              <td>Password is handled by our authentication provider; we never see or store it in plain text.</td>
+              <td>Account</td>
+              <td>Your email address and a user id. With Google or Sign in with Apple, we receive the email the provider shares (Apple may give a private relay address). With email and password, the password is handled by Firebase Authentication; we never see or store it in plain text.</td>
             </tr>
             <tr>
-              <td>Profile names &amp; avatar choice</td>
-              <td>Local always; cloud if backup is on</td>
-              <td>E.g. "Dad," "Mia" — whatever names you enter for the people you train with.</td>
+              <td>Profile names, avatar choice &amp; photos</td>
+              <td>E.g. "Dad," "Mia" — whatever names you enter for the people you train with. A profile photo you pick from the camera or photo library is resized and stored with your account so it appears on your other devices.</td>
             </tr>
             <tr>
               <td>Exercise names &amp; types</td>
-              <td>Local always; cloud if backup is on</td>
               <td>Strength, distance, reps-only, or timed.</td>
             </tr>
             <tr>
               <td>Workout records</td>
-              <td>Local always; cloud if backup is on</td>
               <td>Weight, reps, series, date, distance, indoor/outdoor, duration — whatever fields apply to the exercise.</td>
-            </tr>
-            <tr>
-              <td>Custom profile photos</td>
-              <td>Local only, always</td>
-              <td>Camera or photo library pictures never leave your device, even with cloud backup on.</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p>We don't collect location, contacts, browsing activity, advertising identifiers, or any device data beyond what's needed to run the app.</p>
+      <p>We don't collect location, contacts, browsing activity, advertising identifiers, or any device data beyond what's needed to run the app. Your last selected profile and exercise are remembered on the device only.</p>
     </section>
 
     <section class="clause" id="use">
       <h2><span class="num">2.</span> How we use it</h2>
-      <p>The only reason we process anything beyond your device is to run cloud backup: signing you in, storing your family's records, and restoring them when you sign in on a new device. We don't use your information for advertising, profiling, or share it with data brokers.</p>
+      <p>Only to run the app: signing you in, storing your family's records, and showing them on the devices where you're signed in. We don't use your information for advertising or profiling, and we don't share it with data brokers.</p>
     </section>
 
     <section class="clause" id="storage">
       <h2><span class="num">3.</span> Where it's stored</h2>
-      <p><strong style="color: var(--ink);">On your device:</strong> always, regardless of whether you have an account — Top Weight stores everything locally using Apple's on-device database.</p>
-      <p><strong style="color: var(--ink);">In the cloud:</strong> only if you create a cloud account. We use Supabase, a third-party database and authentication provider, to host that data. Access is restricted at the database level so that only your own account can ever read or write your family's rows — no other user or account can see your data.</p>
+      <p><strong style="color: var(--ink);">In your account:</strong> we use Google's Firebase (Firebase Authentication, Cloud Firestore and Cloud Storage) to host your account, records and profile photos. Google processes this data on our behalf. Security rules restrict every record and photo to your own account — no other user can see your data.</p>
+      <p><strong style="color: var(--ink);">On your device:</strong> the app keeps an offline copy so you can log workouts without a connection; it syncs when you're back online.</p>
     </section>
 
     <section class="clause" id="choices">
       <h2><span class="num">4.</span> Your choices</h2>
       <ul>
-        <li><strong style="color: var(--ink);">Stay fully offline.</strong> Cloud backup is opt-in — the app is complete and permanent-storage-safe without ever creating an account.</li>
+        <li><strong style="color: var(--ink);">Edit or delete records.</strong> Change or remove any workout, profile, photo or exercise in the app at any time.</li>
         <li><strong style="color: var(--ink);">Access or export your data.</strong> Contact us at <span class="fill">[email]</span> and we'll help.</li>
-        <li><strong style="color: var(--ink);">Delete your account.</strong> In the app: <em>Cloud Account → Delete Account</em>. This permanently removes your account and everything backed up to it. Data still on your device isn't affected — uninstall the app to remove that too.</li>
+        <li><strong style="color: var(--ink);">Delete your account.</strong> In the app: <em>Account → Delete account</em>. This permanently removes your account, every profile, exercise and workout, and your profile photos.</li>
       </ul>
     </section>
 
     <section class="clause" id="children">
       <h2><span class="num">5.</span> Children's information</h2>
-      <p>Top Weight is built for a parent or guardian to log workouts for themselves and their children under their own account. Children don't create separate accounts, sign in, or provide information to us directly — if you add your child's name and workout data, you're doing so as their guardian, within your account.</p>
+      <p>Top Weight is built for a parent or guardian to log workouts for themselves and their children under their own account. Children don't create separate accounts, sign in, or provide information to us directly — if you add your child's name, photo and workout data, you're doing so as their guardian, within your account.</p>
       <div class="legal-note">
         <strong>Needs your review</strong>
         This section is a starting point, not legal advice. Talk to a lawyer about children's-privacy laws (e.g. COPPA in the US, GDPR-K in the EU) for the regions <span class="fill">[your company]</span> plans to operate in before publishing this policy.
@@ -389,12 +380,12 @@
 
     <section class="clause" id="retention">
       <h2><span class="num">6.</span> Data retention</h2>
-      <p>Cloud data is retained until you delete your account or specific records. On-device data is retained until you delete it in the app or uninstall Top Weight.</p>
+      <p>Your data is kept until you delete it or delete your account. Deleting your account removes it from Firebase; the offline copy on a device goes when you sign out or uninstall the app.</p>
     </section>
 
     <section class="clause" id="security">
       <h2><span class="num">7.</span> Security</h2>
-      <p>Data sent to the cloud is encrypted in transit. Database access is scoped per-account so only you can reach your family's rows. No method of transmission or storage is 100% secure, and we can't guarantee absolute security.</p>
+      <p>Data is encrypted in transit and at rest by Firebase. Access is scoped per account by security rules, so only you can reach your family's records and photos. No method of transmission or storage is 100% secure, and we can't guarantee absolute security.</p>
     </section>
 
     <section class="clause" id="changes">
@@ -409,7 +400,7 @@
   </main>
 
   <footer class="colophon">
-    <p><span class="fill">[Developer / company legal name]</span>, publisher of Top Weight for iOS.</p>
+    <p><span class="fill">[Developer / company legal name]</span>, publisher of Top Weight for iOS and the web.</p>
     <p>This document is a template generated for Top Weight's App Store submission. Replace every bracketed placeholder above and remove the draft banner before hosting it publicly.</p>
   </footer>
 </div>
