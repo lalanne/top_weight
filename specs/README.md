@@ -32,7 +32,7 @@ Rules:
 | 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | implemented (criterion 8 manual at cut-over) |
 | 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | implemented in repo (manual criteria pending accounts) |
 | 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | implemented in repo (manual criteria pending Firebase project) |
-| 011 | [CI, lint & format](011-ci-and-tooling.md) | implemented (criteria 1–5 pending first CI run) |
+| 011 | [CI, lint & format](011-ci-and-tooling.md) | implemented (5–6 verified; 1–4 green on GitHub, red path not yet observed) |
 
 Status values: `draft` → `approved` → `implemented` → `verified`.
 
