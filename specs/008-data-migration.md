@@ -1,6 +1,6 @@
 # 008 — One-Time Data Migration (Supabase → Firebase)
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-27); criterion 8 is checked by hand at cut-over
 **Depends on:** 001, 003, 004
 
 ## Purpose
@@ -56,6 +56,25 @@ runs and has been checked, the Supabase project can be shut down.
   Expo build; (5) keep Supabase read-only for 30 days, then delete the
   project and the `supabase/` folder.
 
+## Decided while building
+
+- **Layout:** `scripts/migrate-from-supabase.ts` is the CLI (`npm run
+  migrate:supabase`, run with `tsx`); the logic is in `scripts/migration/`
+  (`fetchSupabaseData`, `planMigration`, `mapSupabaseRow`, `runMigration`).
+  Workout fields are nulled by the app's own `toWorkoutFields`.
+- **The integration test lives in `firebase/tests/migrate.int.test.ts`**,
+  not `scripts/__tests__/`, because the emulator Jest config runs from
+  there; the unit tests are in `scripts/__tests__/`.
+- **Emails are matched lower-cased.** A Supabase user with data but no
+  email is skipped with a warning.
+- **The dry run reads** Firebase Auth to say whether each account exists
+  or will be created; it writes nothing.
+- **A failed batch doesn't stop the run:** the error is printed, the rest
+  is written, and the verify step reports the mismatch and exits 1. Since
+  writes are idempotent, the fix is to run `--apply` again.
+- **Verify checks every planned document id exists** under the account,
+  so data the user already created in the new app doesn't count against it.
+
 ## Acceptance criteria
 
 1. **Given** a Supabase fixture with two accounts (profiles, exercises of
@@ -93,3 +112,20 @@ runs and has been checked, the Supabase project can be shut down.
 1. Who has data today? If it's only the author's family, step (1) of the
    cut-over is just doing it yourself and the "tell migrated users" email
    isn't needed.
+
+## Verification results (2026-12-27)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `migrate.int.test.ts` (Firestore + Auth emulators, firebase-admin): two accounts under their uids, mapped fields and dates, all four types, no soft-deleted row. |
+| 2 | ✅ An existing Firebase user with Mom's email gets the data; no second user. |
+| 3 | ✅ `mapSupabaseRow.test.ts`: strength keeps weight/reps/series and nulls the rest; distance nulls the zero-filled fields. Also checked in the emulator test. |
+| 4 | ✅ `figure.run` → `run`; unknown or missing → `null`. |
+| 5 | ✅ A second `--apply` leaves documents and users unchanged. |
+| 6 | ✅ The dry run writes no users or documents and prints per-account counts and skips. |
+| 7 | ✅ A batch failing partway is printed, the verify step reports `MISMATCH`, and the run returns not ok (exit 1). |
+| 8 | ⏳ Manual, against a real account, before Supabase is shut down. |
+
+`planMigration.test.ts` failed when soft-deleted workouts were let
+through, then passed again once restored. The open question (who has data
+today) still has to be answered before cut-over step 1.

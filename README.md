@@ -100,6 +100,25 @@ Not created yet. When it is:
 5. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
 6. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
 
+### Migrating v1.0 data from Supabase (spec 008)
+
+A one-off developer script; nothing in it ships in the app. Set
+`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FIREBASE_PROJECT_ID` and
+`GOOGLE_APPLICATION_CREDENTIALS` (a Firebase Admin service-account key;
+never commit it), then:
+
+```bash
+npm run migrate:supabase
+```
+
+```bash
+npm run migrate:supabase -- --apply
+```
+
+The first command is a dry run: it prints per-account counts and writes
+nothing. The second writes and then verifies, exiting non-zero on any
+mismatch. Follow the cut-over order in `specs/008-data-migration.md`.
+
 ---
 
 ## Repository layout
@@ -107,7 +126,8 @@ Not created yet. When it is:
 ```
 App.tsx, index.ts        # app entry
 src/                     # app code (features, components, theme) + __tests__
-firebase/tests/          # security rules tests (emulator)
+firebase/tests/          # security rules + integration tests (emulator)
+scripts/                 # developer scripts (Supabase migration)
 firestore.rules, storage.rules
 specs/                   # numbered specs: the source of truth for features
 site/, legal/            # marketing page and privacy policy

@@ -18,6 +18,12 @@ module.exports = [
     rules: { 'import/first': 'off', '@typescript-eslint/no-require-imports': 'off' },
   },
   {
+    // Developer scripts (spec 008) run in Node and read env at runtime;
+    // Expo's build-time env inlining doesn't apply.
+    files: ['scripts/**'],
+    rules: { 'expo/no-dynamic-env-var': 'off' },
+  },
+  {
     ignores: [
       'node_modules/',
       'coverage/',
