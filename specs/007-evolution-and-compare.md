@@ -1,6 +1,6 @@
 # 007 — Evolution & Compare Charts
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-27)
 **Depends on:** 002, 006
 
 ## User stories
@@ -34,6 +34,23 @@ Ports today's `EvolutionView` and `CompareEvolutionView`.
 - Tapping or hovering a point shows its date and value.
 - Empty states when there's nothing to chart.
 
+## Decided while building
+
+- **The profile chips are the legend:** each chip in Compare shows the
+  avatar, name and its line's color, so there's no separate legend.
+- **"Everyone" until the user chooses:** while nobody has been toggled,
+  every profile who did the exercise is selected, on whatever exercise.
+  Once the user toggles someone, criterion 4's carry-over applies.
+- **Colors follow the list of profiles who did the exercise** (sorted by
+  name), so a profile keeps its color while others are toggled.
+- **Pickers start on the first option** (by name) rather than empty, so a
+  chart shows as soon as there's data; a choice that stops being valid
+  falls back to the first.
+- **Axis labels:** y has 0, half and the maximum; x shows the first and
+  last dates. The tapped or hovered point's date and value show under the
+  chart.
+- **Deselecting everyone** shows "Choose who to compare above."
+
 ## Acceptance criteria
 
 1. **Given** a profile with 5 strength workouts on one exercise, **then**
@@ -59,3 +76,19 @@ Ports today's `EvolutionView` and `CompareEvolutionView`.
 | 1, 6 | Unit | `chartSeries.test.ts`: points, ordering, time scale. |
 | 2, 4 | Unit | `chartOptions.test.ts`: picker filtering, selection carry-over. |
 | 3, 5, 7 | Component | `EvolutionScreen` / `CompareScreen` tests (testIDs per line and point). |
+
+## Verification results (2026-12-27)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `chartSeries.test.ts`: five workouts → five points oldest first at their volume. `chartScreens.test.tsx`: Evolution draws five points left to right with "volume (kg)". |
+| 2 | ✅ `chartOptions.test.ts`, and the screen offers Ana, Bob, Cat (not Idle) and only Plank for Cat. |
+| 3 | ✅ Compare on Plank selects all three, draws three lines in three colors, with avatar and name chips and "total seconds". |
+| 4 | ✅ `chartOptions.test.ts` (`carrySelection`), and on screen {Ana, Cat} → Bench (Ana, Bob) becomes {Ana}; {Cat} → Bench selects everyone. |
+| 5 | ✅ `LineChart.test.tsx`: tapping a point shows "Dec 5, 2026: 300 volume (kg)". `LineChart.hover.test.tsx`: on web, `onMouseEnter` shows it; on native there's no hover handler. |
+| 6 | ✅ `chartSeries.test.ts`: day 2 between day 1 and day 11 sits a tenth of the way along. |
+| 7 | ✅ Both screens show their empty states. |
+
+Not verified yet: how the chart looks on a device and in a browser. Both
+tabs are behind sign-in, so they were checked by component tests only;
+the web build exports and loads.
