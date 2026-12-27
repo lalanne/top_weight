@@ -1,6 +1,6 @@
 # 011 — Continuous Integration, Lint & Format
 
-**Status:** implemented (2026-12-26; criteria 1–5 pending a first CI run on GitHub)
+**Status:** implemented (2026-12-26); criteria 5–6 verified; criteria 1–4 seen passing on GitHub, not yet seen failing there
 **Depends on:** 000
 
 ## Purpose
@@ -62,5 +62,24 @@ Scaffold commit, 2026-12-26, run locally in a Linux container (Node 22):
   everyone, 3 of them fail, so they do detect a leak (reverted).
 - `npx expo export -p web` builds. The exported page renders in headless
   Chromium with no page errors.
-- Not yet verified: the workflow itself on GitHub (criteria 1–5). No PR
-  has been opened yet, so it hasn't run.
+- Not yet verified then: the workflow on GitHub (criteria 1–5).
+
+On GitHub, 2026-12-27: the workflow ran on PRs #1–#11 (11 `pull_request`
+runs, all green), with every job reporting its own check
+(`static-analysis`, `lint`, `format-check`, `web-export`, `unit`,
+`integration` — the spec's `rules` job — and `traceability`). Each job
+runs the same command that fails locally on a broken change (type error,
+lint warning, unformatted file, failing Jest or rules test, broken
+bundle), but no deliberately broken commit has been pushed to a PR, so a
+red run on GitHub is still unobserved for criteria 1–4.
+
+`ciWorkflow.test.ts` (criterion 5): the workflow, comments aside, has no
+`secrets.` reference, a read-only token, and only `demo-` Firebase
+project ids (CI and `test:rules`). With a `${{ secrets.… }}` project id
+put into the workflow temporarily, 2 of its 3 tests fail (reverted).
+
+| Criterion | Result |
+|-----------|--------|
+| 1–4 | ✅ green path on 11 GitHub runs; ⏳ red path on GitHub not yet observed (fails locally) |
+| 5 | ✅ `ciWorkflow.test.ts` |
+| 6 | ✅ `src/tooling/__tests__/` (Husky + lint-staged wiring), and the hook reformatted a file on a real commit (spec 009 PR) |
