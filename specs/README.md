@@ -28,7 +28,7 @@ Rules:
 | 004 | [Record a workout](004-record-workout.md) | implemented |
 | 005 | [History](005-history.md) | implemented |
 | 006 | [Personal bests (Tops)](006-personal-bests.md) | implemented |
-| 007 | [Evolution & Compare charts](007-evolution-and-compare.md) | approved |
+| 007 | [Evolution & Compare charts](007-evolution-and-compare.md) | implemented |
 | 008 | [One-time data migration (Supabase → Firebase)](008-data-migration.md) | approved |
 | 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | approved |
 | 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | approved |
