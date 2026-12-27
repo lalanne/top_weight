@@ -1,6 +1,6 @@
 # 005 — History
 
-**Status:** implemented (2026-12-27); criterion 5 is verified with spec 006
+**Status:** implemented (2026-12-27)
 **Depends on:** 004
 
 ## User stories
@@ -84,7 +84,7 @@ Ports today's `HistoryView` and `EditWorkoutSheet`.
 | 2 | ✅ `formatWorkoutSummary.test.ts` per type, including `42.5 kg`; the screen shows each row's avatar, name, time, exercise and summary. |
 | 3 | ✅ `HistoryScreen.test.tsx`: tap → edit → save updates the same document (still four workouts) with a new `updatedAt`, and the row moves to Yesterday. `workoutRepository.test.ts` checks the update call. Emulator: the edit's update passes the rules. |
 | 4 | ✅ Delete removes the document and the row, with a medium haptic and no confirmation; `SwipeRow.test.tsx` covers the actions on native and web. |
-| 5 | ⏳ With spec 006 (Tops doesn't exist yet). |
+| 5 | ✅ Verified with spec 006: `TopsScreen.test.tsx` deletes a profile's best and Tops shows the runner-up, then nothing. |
 | 6 | ✅ The empty state shows with no workouts. |
 
 Not verified yet: swiping on a real device, until the Firebase project

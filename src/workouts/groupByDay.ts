@@ -1,5 +1,5 @@
 // Spec 005: History's sections, one per local calendar day.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+import { formatMediumDate } from './formatWorkoutSummary';
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -10,7 +10,7 @@ export function dayTitle(date: Date, now: Date): string {
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   if (day.getTime() === today.getTime()) return 'Today';
   if (day.getTime() === yesterday.getTime()) return 'Yesterday';
-  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  return formatMediumDate(date);
 }
 
 export type DaySection<T> = { key: string; title: string; data: T[] };
