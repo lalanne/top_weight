@@ -1,4 +1,5 @@
 import type { ExerciseType } from '../exercises/exerciseType';
+import { workoutScore } from './metrics';
 import type { WorkoutFields } from './workoutInput';
 
 // Spec 005: History's summary line. Numbers show up to one decimal, so
@@ -16,6 +17,28 @@ export function formatWorkoutSummary(type: ExerciseType, w: WorkoutFields): stri
     case 'timed':
       return `${num(w.seconds)}s × ${num(w.series)} series`;
   }
+}
+
+/** Spec 006: a best with its score, from workoutScore. */
+export function formatBest(type: ExerciseType, w: WorkoutFields): string {
+  const score = num(workoutScore(type, w));
+  switch (type) {
+    case 'strength':
+      return `${formatWorkoutSummary(type, w)} = ${score} kg vol`;
+    case 'distance':
+      return `${score} km`;
+    case 'repsOnly':
+      return `${formatWorkoutSummary(type, w)} = ${score} total`;
+    case 'timed':
+      return `${formatWorkoutSummary(type, w)} = ${score}s total`;
+  }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Dec 21, 2026", local date. */
+export function formatMediumDate(date: Date): string {
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

@@ -1,6 +1,6 @@
 # 006 — Personal Bests (Tops)
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-27)
 **Depends on:** 004
 
 ## User stories
@@ -54,6 +54,19 @@ measured load time on a large account says so.
   - and the date of that workout (medium date) under it.
 - Empty state: "No personal bests yet".
 
+## Decided while building
+
+- **Memoized in a hook, not the store:** `usePersonalBests()` recomputes
+  only when the workouts or exercises lists change. Same effect, and the
+  stores stay plain data.
+- **Profiles with no workouts get no section**, and workouts whose
+  exercise was deleted are skipped (they're deleted with it anyway).
+- **Numbers show up to one decimal** (42.5 kg, 1275 kg vol), like History;
+  the Swift app truncated weights. A whole distance shows as `10 km`.
+- **The scan for criterion 7** flags any line outside `metrics.ts` that
+  multiplies a workout field (`weight`, `reps`, `series`, `seconds`,
+  `distance`).
+
 ## Acceptance criteria
 
 1. **Given** workouts of each type, **then** `workoutScore` returns the
@@ -82,3 +95,15 @@ measured load time on a large account says so.
 
 Also verifies spec 005 criterion 5: `personalBests.test.ts` removes a
 profile's best workout and the runner-up becomes the best (or none).
+
+## Verification results (2026-12-27)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `metrics.test.ts`: each type's score and chart unit, and 0 for missing fields. |
+| 2 | ✅ `personalBests.test.ts`: highest score per profile and exercise; a tie goes to the earliest whatever the order. |
+| 3 | ✅ `personalBests.test.ts`: delete or edit down the best and the runner-up wins (or none). `TopsScreen.test.tsx` does it end to end through the store, which also verifies spec 005 criterion 5. |
+| 4 | ✅ `TopsScreen.test.tsx`: sections Ana, Zoe (Bob, with no workouts, has none); rows by exercise name; every format and date in the spec. |
+| 5 | ✅ Unit and screen: changing an exercise's type re-scores its bests. |
+| 6 | ✅ Empty state. |
+| 7 | ✅ `singleMetric.test.ts` scans `src/`; adding a volume calculation to `formatWorkoutSummary.ts` made it fail. |
