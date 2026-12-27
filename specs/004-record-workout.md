@@ -1,6 +1,6 @@
 # 004 — Record a Workout
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-27)
 **Depends on:** 002, 003
 
 ## User stories
@@ -44,6 +44,26 @@ Ports today's `RecordView`.
   (cleaner than today's zero-filled `weight`/`reps`/`series`).
 - Offline: the write goes to Firestore's local cache and the overlay shows
   right away. Sync happens in the background.
+
+## Decided while building
+
+- **Profiles are chips, not a dropdown:** every profile shows side by side
+  with its avatar, so switching to the next person is one tap (CLAUDE.md's
+  family flow). The "+" next to the "Profile" label opens the manager.
+- **The account button stays in the title row** (as spec 001 put it); the
+  profile row now holds the chips and "+".
+- **"Could not save" is an inline banner**, not a system alert: `Alert`
+  does nothing on web. Writes return without waiting for the server
+  (offline), so "Saved!" shows at once; if the server later rejects the
+  write, the banner appears. Inputs are never cleared by a save, so they
+  are kept either way.
+- **A future date is clamped to now** when picked, as well as the picker's
+  `maximumDate`, so the web field can't get past it.
+- **Last used is stored per account** (`topWeight.lastUsed.{uid}`), so two
+  accounts on one device don't preselect each other's profiles. Saves are
+  queued so picking a profile and then an exercise keeps both.
+- **Inputs reset when the exercise's type changes,** too, not only when
+  another exercise is picked.
 
 ## Data model
 
@@ -97,3 +117,21 @@ users/{uid}/workouts/{workoutId}
 | 6 | Component | `DateTimeField` max = now; reset after save. |
 | 8 | Unit | `haptics` mock call assertions. |
 | 9 | Integration (emulator) | `workouts.rules.test.ts`. |
+
+## Verification results (2026-12-27)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `RecordScreen.test.tsx`: 40 kg × 10 × 3 writes `users/u1/workouts/{id}` through the real store and repository over an in-memory Firestore, with `distance/isIndoor/seconds` null; "Saved!" shows and goes after 1.2 s. `workoutRepository.test.ts` checks the exact document. |
+| 2 | ✅ `workoutInput.test.ts`: fields, defaults, ranges and steps per type, and the "can save" table. `RecordScreen.test.tsx` renders only each type's fields with its defaults and enables Save exactly when valid. |
+| 3 | ✅ After saving for Dad, picking Ana keeps the exercise and values, and the next save is Ana's. |
+| 4 | ✅ Switching exercise resets to the new type's defaults, and back. |
+| 5 | ✅ `lastUsed.test.ts` (per account, overlapping saves, corrupt storage). It caught a real bug: overlapping saves dropped the profile. `RecordScreen.test.tsx` preselects after a remount and leaves the profile empty when it was deleted. |
+| 6 | ✅ The picker gets `maximumDate` = now; a picked future date becomes now; the date returns to now after a save. |
+| 7 | ✅ A rejected write shows "Could not save" and the inputs stay. `workoutsStore.test.ts` covers the store. |
+| 8 | ✅ Selection haptic on a profile chip, light on stepper taps, success on save (mocked `src/haptics.ts`). |
+| 9 | ✅ `workouts.rules.test.ts` on the emulator: owner only; each type's shape; missing or empty ids, negative or non-numeric values, bad `isIndoor`, non-timestamp date, extra fields and a client `createdAt` are rejected. With the old rules, 12 of these tests failed. |
+
+Not verified yet: the form on a real iPhone and real syncing, until the
+Firebase project exists. Record can't be reached in the web build without
+signing in, so it was checked by component tests only.

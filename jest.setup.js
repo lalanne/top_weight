@@ -6,3 +6,9 @@ jest.mock(
   'react-native-safe-area-context',
   () => require('react-native-safe-area-context/jest/mock').default,
 );
+
+// AsyncStorage's native module isn't available under Jest; the library
+// ships an in-memory mock (spec 004: last used profile/exercise).
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

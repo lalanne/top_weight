@@ -36,9 +36,9 @@
   than 5 minutes old, nothing is deleted, the user is signed out, and the
   screen asks them to sign in again and repeat. Firebase's own
   `auth/requires-recent-login` is handled the same way as a fallback.
-- **Sign out** from an Account screen reached from the profile header
-  (replaces today's `AccountSheet`). Until spec 004 builds that header, an
-  account button sits in the Record tab's title row.
+- **Sign out** from an Account screen reached from the account button in
+  the Record tab's title row (replaces today's `AccountSheet`; spec 004
+  kept it there rather than in the profile header).
 
 - **No email verification** (decided 2026-12-26, keeping today's product
   decision): email/password accounts can use the app right after
