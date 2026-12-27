@@ -99,6 +99,17 @@ Not created yet. When it is:
    - **Password reset** links on native point at `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, so set it for native builds too.
 5. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
 6. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
+7. Web app hosting (spec 010): create its own Hosting site, separate from the marketing page, and point the `app` target at it. Then add `<site-id>.web.app` to Firebase Authentication → Settings → Authorized domains:
+
+   ```bash
+   firebase hosting:sites:create <site-id>
+   ```
+
+   ```bash
+   firebase target:apply hosting app <site-id>
+   ```
+
+   After that, `npm run deploy:web` builds `dist/` with the `.env` config and deploys it.
 
 ### Migrating v1.0 data from Supabase (spec 008)
 

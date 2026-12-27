@@ -68,7 +68,8 @@
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "prepare": "husky",
-    "migrate:supabase": "tsx scripts/migrate-from-supabase.ts"
+    "migrate:supabase": "tsx scripts/migrate-from-supabase.ts",
+    "deploy:web": "expo export -p web && firebase deploy --only hosting:app"
   },
   "private": true,
   "lint-staged": {
