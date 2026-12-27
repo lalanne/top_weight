@@ -14,9 +14,27 @@ const workout = {
 };
 
 function setup() {
-  const repo = { create: jest.fn(async () => {}) };
+  let emit: (list: unknown[]) => void = () => {};
+  let fail: (e: unknown) => void = () => {};
+  const unsubscribe = jest.fn();
+  const repo = {
+    create: jest.fn(async () => {}),
+    update: jest.fn(async () => {}),
+    delete: jest.fn(async () => {}),
+    subscribe: jest.fn((_uid: string, onChange: typeof emit, onError: typeof fail) => {
+      emit = onChange;
+      fail = onError;
+      return unsubscribe;
+    }),
+  };
   const useStore = createWorkoutsStore({ repo: repo as never, newId: () => 'w-new' });
-  return { useStore, repo };
+  return {
+    useStore,
+    repo,
+    unsubscribe,
+    emit: (l: unknown[]) => emit(l),
+    fail: (e: unknown) => fail(e),
+  };
 }
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -56,5 +74,38 @@ describe('workoutsStore', () => {
     useStore.getState().start('u1');
     useStore.getState().stop();
     expect(() => useStore.getState().addWorkout(workout)).toThrow();
+  });
+
+  it('keeps the live list while started and clears it on stop (spec 005)', () => {
+    const { useStore, repo, unsubscribe, emit } = setup();
+    useStore.getState().start('u1');
+    expect(repo.subscribe).toHaveBeenCalledWith('u1', expect.any(Function), expect.any(Function));
+    expect(useStore.getState().loaded).toBe(false);
+    emit([{ id: 'w1' }]);
+    expect(useStore.getState()).toMatchObject({ workouts: [{ id: 'w1' }], loaded: true });
+    useStore.getState().stop();
+    expect(unsubscribe).toHaveBeenCalled();
+    expect(useStore.getState()).toMatchObject({ workouts: [], loaded: false });
+  });
+
+  it('reports a failed subscription', () => {
+    const { useStore, fail } = setup();
+    useStore.getState().start('u1');
+    fail(new Error('denied'));
+    expect(useStore.getState().error).toBe("Couldn't load your data. Please try again.");
+  });
+
+  it('updates and deletes without waiting, reporting rejections (spec 005)', async () => {
+    const { useStore, repo } = setup();
+    useStore.getState().start('u1');
+    const patch = { date: new Date(0), reps: 12 };
+    useStore.getState().updateWorkout('w1', patch);
+    expect(repo.update).toHaveBeenCalledWith('u1', 'w1', patch);
+    useStore.getState().deleteWorkout('w1');
+    expect(repo.delete).toHaveBeenCalledWith('u1', 'w1');
+    repo.delete.mockRejectedValueOnce({ code: 'permission-denied' });
+    useStore.getState().deleteWorkout('w2');
+    await flush();
+    expect(useStore.getState().error).toBe("Couldn't save your change. Please try again.");
   });
 });

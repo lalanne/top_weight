@@ -93,6 +93,23 @@ describe('users/{uid}/workouts', () => {
     await assertFails(setDoc(ref('alice'), data));
   });
 
+  it('accepts the edit sheet’s update: new date and every field (spec 005)', async () => {
+    await assertSucceeds(setDoc(ref('alice'), strength()));
+    await assertSucceeds(
+      updateDoc(ref('alice'), {
+        date: new Date('2026-12-26T20:00:00Z'),
+        weight: 42.5,
+        reps: 11,
+        series: 3,
+        distance: null,
+        isIndoor: null,
+        seconds: null,
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(updateDoc(ref('alice'), { profileId: '', updatedAt: serverTimestamp() }));
+  });
+
   it('keeps createdAt fixed and the fields valid on update', async () => {
     await assertSucceeds(setDoc(ref('alice'), strength()));
     await assertFails(updateDoc(ref('alice'), { createdAt: serverTimestamp() }));

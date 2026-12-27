@@ -23,6 +23,7 @@ export type FirestoreFns = {
   getDocs(q: Query): Promise<QuerySnapshot>;
   setDoc(ref: Ref, data: object): Promise<unknown>;
   updateDoc(ref: Ref, data: object): Promise<unknown>;
+  deleteDoc(ref: Ref): Promise<unknown>;
   writeBatch(db: unknown): { delete(ref: Ref): unknown; commit(): Promise<unknown> };
   serverTimestamp(): unknown;
   onSnapshot(
@@ -45,6 +46,7 @@ export async function deleteInBatches(fs: FirestoreFns, refs: Ref[]) {
 
 /** Timestamp (either SDK) → Date; null while a server timestamp is pending. */
 export function toDate(value: unknown): Date | null {
+  if (value instanceof Date) return value;
   const ts = value as { toDate?: () => Date } | null | undefined;
   return ts?.toDate ? ts.toDate() : null;
 }

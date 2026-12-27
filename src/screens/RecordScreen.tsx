@@ -3,7 +3,6 @@ import { Keyboard, Modal, StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '../auth/store';
 import { Button } from '../components/Button';
-import { Card } from '../components/Card';
 import { DateTimeField } from '../components/DateTimeField';
 import { ErrorBanner } from '../components/ErrorBanner';
 import { IconButton } from '../components/IconButton';
@@ -11,8 +10,6 @@ import { Picker } from '../components/Picker';
 import { ProfileChips } from '../components/ProfileChips';
 import { SavedOverlay } from '../components/SavedOverlay';
 import { Screen } from '../components/Screen';
-import { SegmentedControl } from '../components/SegmentedControl';
-import { StepperField } from '../components/StepperField';
 import { useExercisesStore } from '../exercises/store';
 import { haptics } from '../haptics';
 import { useProfilesStore } from '../profiles/store';
@@ -22,16 +19,14 @@ import { useWorkoutsStore } from '../workouts/store';
 import {
   canSave,
   defaultInput,
-  FIELD_CONFIG,
-  FIELDS,
   toWorkoutFields,
-  type NumberField,
   type WorkoutInput,
 } from '../workouts/workoutInput';
 import { SAVE_ERROR } from '../workouts/workoutsStore';
 import { AccountScreen } from './AccountScreen';
 import { ExerciseManagerScreen } from './ExerciseManagerScreen';
 import { ProfileManagerScreen } from './ProfileManagerScreen';
+import { WorkoutInputs } from './WorkoutInputs';
 
 type Sheet = 'account' | 'profiles' | 'exercises' | null;
 
@@ -133,9 +128,6 @@ export function RecordScreen() {
     setDate(new Date());
   }
 
-  const setField = (field: NumberField) => (value: number) =>
-    setInput((current) => ({ ...current, [field]: value }));
-
   const error = localError ?? saveError;
   const close = () => setSheet(null);
 
@@ -212,34 +204,7 @@ export function RecordScreen() {
           testID="date-field"
         />
 
-        {exercise ? (
-          <Card>
-            <View style={styles.fields}>
-              {FIELDS[exercise.type].map((field) =>
-                field === 'isIndoor' ? (
-                  <SegmentedControl<boolean>
-                    key={field}
-                    value={input.isIndoor}
-                    options={[
-                      { value: true, label: 'Indoors' },
-                      { value: false, label: 'Outdoors' },
-                    ]}
-                    onChange={(isIndoor) => setInput((c) => ({ ...c, isIndoor }))}
-                    testID="input-indoor"
-                  />
-                ) : (
-                  <StepperField
-                    key={field}
-                    {...FIELD_CONFIG[field]}
-                    value={input[field]}
-                    onChange={setField(field)}
-                    testID={`input-${field}`}
-                  />
-                ),
-              )}
-            </View>
-          </Card>
-        ) : null}
+        {exercise ? <WorkoutInputs type={exercise.type} input={input} onChange={setInput} /> : null}
 
         <Button title="Save" onPress={save} disabled={!ready} testID="save-button" />
       </Screen>
@@ -271,5 +236,4 @@ const styles = StyleSheet.create({
   },
   hint: { fontSize: typography.size.sm, color: colors.inkMuted },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
-  fields: { gap: spacing.md },
 });

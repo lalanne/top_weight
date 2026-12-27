@@ -56,6 +56,23 @@ describe('Screen and Card', () => {
     );
     expect(screen.getByTestId('accessory')).toBeTruthy();
   });
+
+  it('scrolls by default, and not when the screen brings its own list', async () => {
+    await render(
+      <Screen title="A">
+        <Text>body</Text>
+      </Screen>,
+    );
+    expect(JSON.stringify(screen.toJSON())).toContain('RCTScrollView');
+    await render(
+      <Screen title="B" scroll={false}>
+        <Text>list</Text>
+      </Screen>,
+    );
+    expect(JSON.stringify(screen.toJSON())).not.toContain('RCTScrollView');
+    expect(screen.getByText('B')).toBeTruthy();
+    expect(screen.getByText('list')).toBeTruthy();
+  });
 });
 
 describe('Input', () => {

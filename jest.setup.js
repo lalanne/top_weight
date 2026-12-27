@@ -12,3 +12,6 @@ jest.mock(
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
+
+// Swipe rows (spec 005) use react-native-gesture-handler's native module.
+require('react-native-gesture-handler/jestSetup');
