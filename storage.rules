@@ -1,16 +1,22 @@
 rules_version = '2';
 
-// Spec 001 / 003: an account's files live under users/{uid}/ and only that
-// account can touch them. Size and content-type limits for profile photos
-// are added by spec 003.
+// An account's files live under users/{uid}/ and only that account can
+// read or delete them. The only files it can write are profile photos
+// (spec 003, criterion 8): images under 2 MB.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /users/{uid}/{allPaths=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
 
-    match /{allPaths=**} {
-      allow read, write: if false;
+    match /users/{uid}/{allPaths=**} {
+      allow read, delete: if isOwner(uid);
+    }
+
+    match /users/{uid}/profiles/{fileName} {
+      allow create, update: if isOwner(uid)
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
     }
   }
 }

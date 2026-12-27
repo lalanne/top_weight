@@ -1,6 +1,6 @@
 # 003 — Profiles & Exercises
 
-**Status:** approved (2026-12-26)
+**Status:** implemented (2026-12-26)
 **Depends on:** 001, 002
 
 ## User stories
@@ -16,7 +16,7 @@
 
 ### Profiles (today's `User` model)
 
-- Fields: `name` (required, trimmed, non-empty), `avatarIcon` (optional
+- Fields: `name` (required, trimmed, non-empty, at most 50 characters), `avatarIcon` (optional
   preset key), `photoPath` (optional Storage path), `createdAt`,
   `updatedAt`.
 - Photo from camera or library via `expo-image-picker`, resized to at most
@@ -44,7 +44,7 @@
 
 ### Exercises
 
-- Fields: `name` (required, trimmed, non-empty), `type`
+- Fields: `name` (required, trimmed, non-empty, at most 50 characters), `type`
   (`strength | distance | repsOnly | timed`, default `strength`),
   `createdAt`, `updatedAt`. Unknown `type` values read as `strength`, as
   the Swift raw-value fallback does today.
@@ -66,6 +66,27 @@
   `update`, `delete`), native + web implementations, as in `cheap`'s
   `*/providers/` layout. Zustand `profilesStore`, `exercisesStore` subscribe
   while signed in.
+
+### Decided while building (2026-12-26)
+
+- **Name length:** at most 50 characters, checked by the app and by the
+  rules. The spec only said non-empty; an unbounded name would let one
+  document bloat every list.
+- **Offline writes:** the app doesn't wait for Firestore to confirm a
+  write (that never happens offline). The change shows at once from the
+  local cache; a write the server later rejects shows an error banner in
+  the manager. Web turns on Firestore's IndexedDB cache to match native.
+- **Photo upload failure:** uploads need a connection. If one fails, the
+  profile is still saved without the photo and the manager says so.
+- **Where the managers open:** Record now has the profile and exercise
+  pickers, each with a "+" that opens its manager. Remembering the last
+  choice, the record form, and moving the account button into the profile
+  header stay in spec 004.
+- **Delete confirmation** is a step inside the editor, not a system alert,
+  because `Alert` does nothing on web.
+- **Storage:** clients can only write files under
+  `users/{uid}/profiles/`; anything else under the account can be read
+  and deleted (for account deletion) but not written.
 
 ## Data model
 
@@ -122,3 +143,21 @@ are kept as they are.
 | 6 | Unit + integration | Repository batch-delete test; emulator test that no workouts remain. |
 | 7 | Unit | `parseExerciseType.test.ts`. |
 | 8 | Integration (emulator) | `profiles.rules.test.ts`, `exercises.rules.test.ts`, `storage.rules.test.ts`. |
+
+## Verification results (2026-12-26)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `ProfileManagerScreen.test.tsx` adds a profile through the real store and repository over an in-memory Firestore; the document has the spec fields and the list shows it. `RecordScreen.test.tsx`: added from "+", then picked in Record's picker. |
+| 2 | ✅ `validateName.test.ts`; store tests refuse blank names without writing; both editors disable Save for blank names; rules reject blank, empty, over-50 and non-string names. |
+| 3 | ✅ `photo.test.ts`: square crop, longer side scaled to 512, JPEG at 0.7. `photoStorage.test.ts`: exact upload calls on native (`putFile`) and web (`uploadBytes`) with `image/jpeg` to `users/{uid}/profiles/{id}.jpg`. Store sets `photoPath` after upload and resolves the download URL; the manager list shows the photo. |
+| 4 | ✅ `ProfileAvatar.test.tsx` (spec 002) and the manager list showing initials. |
+| 5 | ✅ `ExerciseManagerScreen.test.tsx` adds a timed exercise; `RecordScreen.test.tsx` finds it in the exercise picker. Record's per-type inputs arrive with spec 004. |
+| 6 | ✅ The editors show "Delete Ana? This also deletes 3 workouts." (and "1 workout") before deleting. Repository tests delete in batches of at most 400. Emulator test `cascadeDelete.int.test.ts` deletes exactly the right workouts through the real rules; when exercise deletes temporarily looked workouts up by `profileId`, it failed. The store removes the profile's photo after the delete. |
+| 7 | ✅ `parseExerciseType.test.ts`; repository maps an unknown type to strength. |
+| 8 | ✅ `profiles.rules.test.ts`, `exercises.rules.test.ts`, `storage.rules.test.ts`: owner only, field validation, fixed `createdAt`, image content type, under 2 MB, writes only under `profiles/`. With the old rules, 17 of these tests failed. |
+
+Not verified yet: the photo picker and camera on a real iPhone, and real
+uploads, until the Firebase project exists. The managers can't be reached
+in the web build without signing in, so they were checked by component
+tests only.

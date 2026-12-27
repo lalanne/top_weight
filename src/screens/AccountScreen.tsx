@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuthStore } from '../auth/store';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { IconButton } from '../components/IconButton';
 import { Screen } from '../components/Screen';
-import { colors, sizes, spacing, typography } from '../theme/tokens';
+import { colors, spacing, typography } from '../theme/tokens';
 
 type Props = { onClose: () => void };
 
@@ -39,18 +39,13 @@ export function AccountScreen({ onClose }: Props) {
   }
 
   return (
-    <Screen title="Account" testID="account-screen">
-      <Pressable
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel="Close"
-        hitSlop={spacing.sm}
-        style={styles.close}
-        testID="account-close"
-      >
-        <MaterialCommunityIcons name="close" size={sizes.iconMd} color={colors.inkSecondary} />
-      </Pressable>
-
+    <Screen
+      title="Account"
+      testID="account-screen"
+      headerRight={
+        <IconButton icon="close" label="Close" onPress={onClose} testID="account-close" />
+      }
+    >
       <Card>
         <Text style={styles.label}>Signed in as</Text>
         <Text style={styles.value}>{email ?? 'Apple ID (email hidden)'}</Text>
@@ -96,7 +91,6 @@ export function AccountScreen({ onClose }: Props) {
 }
 
 const styles = StyleSheet.create({
-  close: { position: 'absolute', top: 0, right: 0 },
   label: { fontSize: typography.size.sm, color: colors.inkSecondary },
   value: {
     fontSize: typography.size.lg,
