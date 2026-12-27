@@ -8,16 +8,19 @@ import { useAuthStore } from './src/auth/store';
 import { useExercisesStore } from './src/exercises/store';
 import { MainTabs } from './src/navigation/MainTabs';
 import { useProfilesStore } from './src/profiles/store';
+import { useWorkoutsStore } from './src/workouts/store';
 import { SignInScreen } from './src/screens/SignInScreen';
 import { colors } from './src/theme/tokens';
 
-// Spec 003: the account's profiles and exercises sync while it's signed
+// Specs 003/004: the account's profiles, exercises and workouts sync while it's signed
 // in; unmounting on sign-out stops the listeners and clears the data.
 function SignedIn({ uid }: { uid: string }) {
   useEffect(() => {
     useProfilesStore.getState().start(uid);
     useExercisesStore.getState().start(uid);
+    useWorkoutsStore.getState().start(uid);
     return () => {
+      useWorkoutsStore.getState().stop();
       useProfilesStore.getState().stop();
       useExercisesStore.getState().stop();
     };

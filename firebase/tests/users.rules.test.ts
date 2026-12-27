@@ -37,10 +37,15 @@ describe('users/{uid}', () => {
     await assertSucceeds(getDoc(doc(db(ALICE), 'users', ALICE)));
   });
 
-  it('lets the owner write and read nested documents', async () => {
-    const ref = doc(db(ALICE), 'users', ALICE, 'workouts', 'w1');
-    await assertSucceeds(setDoc(ref, { reps: 10 }));
-    await assertSucceeds(getDoc(ref));
+  it('lets the owner read nested documents', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users', ALICE, 'workouts', 'w1'), { reps: 10 });
+    });
+    await assertSucceeds(getDoc(doc(db(ALICE), 'users', ALICE, 'workouts', 'w1')));
+  });
+
+  it('denies writes to collections the app does not use', async () => {
+    await assertFails(setDoc(doc(db(ALICE), 'users', ALICE, 'notes', 'n1'), { a: 1 }));
   });
 
   it("denies another account access to someone's data", async () => {

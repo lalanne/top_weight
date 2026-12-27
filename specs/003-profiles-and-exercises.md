@@ -80,8 +80,8 @@
   profile is still saved without the photo and the manager says so.
 - **Where the managers open:** Record now has the profile and exercise
   pickers, each with a "+" that opens its manager. Remembering the last
-  choice, the record form, and moving the account button into the profile
-  header stay in spec 004.
+  choice and the record form stay in spec 004 (which kept the account
+  button in the title row).
 - **Delete confirmation** is a step inside the editor, not a system alert,
   because `Alert` does nothing on web.
 - **Storage:** clients can only write files under
