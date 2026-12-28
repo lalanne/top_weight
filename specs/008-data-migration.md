@@ -107,11 +107,15 @@ runs and has been checked, the Supabase project can be shut down.
 | 3, 4 | Unit | `mapSupabaseRow.test.ts`. |
 | 8 | Manual | Side-by-side check, recorded in this spec's Verification results. |
 
-## Open question (doesn't block approval; needed before cut-over step 1)
+## Who has data (answered 2026-12-28)
 
-1. Who has data today? If it's only the author's family, step (1) of the
-   cut-over is just doing it yourself and the "tell migrated users" email
-   isn't needed.
+Only the author's family. So cut-over step (1) is done by the author
+alone: on each family phone with data, open the Swift app and sign in
+once (Account → register or sign in) so `performInitialSync` uploads it
+to Supabase. No announcement or "tell migrated users" email is needed.
+After the migration the author signs in to the new app with Google on
+the same email, or uses "Forgot password". Profile photos are re-added
+by hand.
 
 ## Verification results (2026-12-27)
 
@@ -127,5 +131,5 @@ runs and has been checked, the Supabase project can be shut down.
 | 8 | ⏳ Manual, against a real account, before Supabase is shut down. |
 
 `planMigration.test.ts` failed when soft-deleted workouts were let
-through, then passed again once restored. The open question (who has data
-today) still has to be answered before cut-over step 1.
+through, then passed again once restored. Who has data is answered above
+(only the author's family).
