@@ -27,6 +27,13 @@ describe('AccountScreen', () => {
     expect(screen.getByText('ana@example.com')).toBeTruthy();
   });
 
+  it('shows the version stamp (spec 009, criterion 6)', async () => {
+    await renderSignedIn();
+    // Jest has no native build or expo config; the label's format is
+    // covered in VersionStamp.test.tsx.
+    expect(screen.getByTestId('version-stamp')).toHaveTextContent(/^v\d+\.\d+\.\d+/);
+  });
+
   it('signs out (criterion 7)', async () => {
     await renderSignedIn();
     await fireEvent.press(screen.getByTestId('sign-out-button'));

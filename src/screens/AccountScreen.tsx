@@ -6,6 +6,7 @@ import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { IconButton } from '../components/IconButton';
 import { Screen } from '../components/Screen';
+import { VersionStamp } from '../components/VersionStamp';
 import { colors, spacing, typography } from '../theme/tokens';
 
 type Props = { onClose: () => void };
@@ -86,6 +87,8 @@ export function AccountScreen({ onClose }: Props) {
           testID="delete-account-button"
         />
       )}
+
+      <VersionStamp />
     </Screen>
   );
 }
