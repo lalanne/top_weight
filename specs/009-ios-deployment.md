@@ -1,6 +1,6 @@
 # 009 — iOS Deployment (TestFlight → App Store)
 
-**Status:** implemented in the repo (2026-12-27); criteria 1–5 need the Apple and EAS accounts and are checked by hand
+**Status:** implemented in the repo (2026-12-27; amended 2026-12-28 to match `cheap`); criteria 1–5 need the Apple and EAS accounts and are checked by hand
 **Depends on:** 001 (and 004–007 for a release that replaces the Swift app)
 
 ## Decisions
@@ -20,6 +20,17 @@
   it comes from a file environment variable via `app.config.js`, exactly
   as in `cheap`.
 - `ios.config.usesNonExemptEncryption: false`.
+- **Same pipeline as `cheap` (amended 2026-12-28, author: "TestFlight the
+  same as cheap"):** the EAS project lives under the same Expo account,
+  `orcla` (`owner` in `app.json`); builds go to **TestFlight Internal
+  Testing** first, which needs no Beta App Review; and the app shows a
+  version stamp (`v1.1.0 (3)`) on the Account screen, so a phone shows
+  which build and version it runs (`cheap`'s `VersionStamp`).
+- The `EXPO_PUBLIC_*` values (Firebase web config, Google web client id)
+  reach EAS builds and updates through EAS environment variables
+  (`eas env:push preview --path .env`), not the gitignored `.env`:
+  `cheap`'s build 2 shipped without them and Google sign-in showed
+  "not set up".
 - The existing privacy policy (`site/privacy-policy.html`) is updated for
   Firebase (Google as processor) replacing Supabase before App Store
   submission.
@@ -49,11 +60,15 @@
    `extra.eas.projectId` and `updates.url` to the app config — commit it).
 2. `eas env:create` file variables `GOOGLE_SERVICE_INFO_PLIST` and
    `GOOGLE_SERVICES_JSON` from the Firebase project (README, Firebase
-   setup).
+   setup), and `eas env:push preview --path .env` (and `production`) for
+   the `EXPO_PUBLIC_*` values.
 3. Fill in the privacy policy placeholders and publish it where the App
    Store listing points.
-4. `eas build --profile preview --platform ios`, then
-   `eas submit --platform ios --profile preview --latest`.
+4. Commit first: EAS builds the last commit, not the working tree
+   (`cheap` lost two builds to this). Then
+   `eas build --profile preview --platform ios` and
+   `eas submit --platform ios --profile preview --latest`. In App Store
+   Connect, add yourself to an internal testing group.
 5. Test on a real iPhone (criterion 3), push a JS-only change with
    `eas update --channel preview` (criterion 4), then record the build
    ids, device and iOS version under Verification results.
@@ -78,11 +93,15 @@
    **then** the installed TestFlight build picks it up on its next launch.
 5. **Given** App Store submission, **then** account deletion (spec 001),
    the updated privacy policy URL and Sign in with Apple are in place.
+6. **Given** the Account screen, **then** it shows the app version and the
+   native build number (`v1.1.0 (3)`; version only on web).
 
 ## Verification plan
 
-Manual, recorded in this spec's Verification results (build ids, device
-model, iOS version), as in `cheap`'s spec 004.
+Criteria 1–5: manual, recorded in this spec's Verification results (build
+ids, device model, iOS version), as in `cheap`'s spec 004. Criterion 6:
+component tests (`VersionStamp.test.tsx`, `AccountScreen.test.tsx`), then
+seen on the device. `appConfig.test.ts` checks the `orcla` owner.
 
 ## Verification results
 
@@ -96,3 +115,8 @@ methods, photos, and the delete path.
 | Criterion | Result |
 |-----------|--------|
 | 1–5 | ⏳ Need the EAS and Apple accounts and a Firebase project; run the steps above and record the results here. |
+| 6 | ✅ `VersionStamp.test.tsx` (`v1.1.0 (3)`, version only without a native build) and `AccountScreen.test.tsx` (the stamp is on the screen; fails with it removed). Seen on a device with criterion 3. |
+
+2026-12-28: the lockfile installs with `npm ci` under npm 10.9.8, the
+version EAS's builder uses (`cheap`'s first build failed on a lockfile
+written by a newer npm). `expo-constants` was added with that npm.

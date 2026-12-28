@@ -42,6 +42,10 @@ describe('app config', () => {
     expect(expo.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('belongs to the same Expo account as cheap', () => {
+    expect(expo.owner).toBe('orcla');
+  });
+
   it('declares no non-exempt encryption', () => {
     expect(expo.ios.config.usesNonExemptEncryption).toBe(false);
   });
