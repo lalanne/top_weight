@@ -57,9 +57,7 @@ Status values: `draft` → `approved` → `implemented` → `verified`.
 | 000 | Android in v1? | Builds, no store launch |
 | 001 | Email verification? | No — sign in right after registering |
 | 001 | Sign in with Apple? | Built in spec 001 |
-
-Still open, needed before spec 008's cut-over (doesn't block approval): who
-has data in Supabase today?
+| 008 | Who has data in Supabase? | Only the author's family — no announcement needed |
 
 ## Workflow
 
