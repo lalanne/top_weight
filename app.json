@@ -55,6 +55,14 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
+    "extra": {
+      "eas": {
+        "projectId": "57810b95-f51d-4c6e-90b2-7a77ce662ffb"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/57810b95-f51d-4c6e-90b2-7a77ce662ffb"
+    },
     "owner": "orcla"
   }
 }

@@ -42,6 +42,12 @@ describe('app config', () => {
     expect(expo.version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
+  it('is linked to its EAS project, and OTA updates come from that project', () => {
+    const projectId = expo.extra?.eas?.projectId;
+    expect(projectId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(expo.updates?.url).toBe(`https://u.expo.dev/${projectId}`);
+  });
+
   it('belongs to the same Expo account as cheap', () => {
     expect(expo.owner).toBe('orcla');
   });
