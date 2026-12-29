@@ -117,7 +117,22 @@ methods, photos, and the delete path.
 |-----------|--------|
 | 1 | ✅ 2026-12-29: `eas build --profile preview --platform ios` succeeded on EAS (project `orcla/top-weight`), after a first attempt failed with `GoogleService-Info.plist` missing (the file variable wasn't in the `preview` environment; each profile now names its environment). |
 | 2 | ✅ 2026-12-29: `eas submit` uploaded it to the existing App Store Connect app (`ascAppId` 6791816138, now in `eas.json`), reusing the team's EAS Submit API key. Apple's processing and the TestFlight listing still to be seen. |
-| 3–5 | ⏳ Install from TestFlight internal testing and check on a real iPhone; App Store submission later. |
+| 3–5 | ⏳ Build 5 (1.1.0) installed from TestFlight internal testing but crashed at launch (see below); rebuild with the fix, then check on the iPhone. App Store submission later. |
+
+**Build 5 crashed at launch (2026-12-29), found from the device's crash
+log.** dyld stopped the app before any JavaScript ran: `Symbol not found:
+…ExpoModulesCore…AnyModule…_classTypes`, referenced from
+`ExpoFont.framework`. `@expo/vector-icons` only peer-depends on `expo-font
+>=14.0.4`, so npm put SDK 58's `expo-font@58.0.12` at the top of
+`node_modules` (Expo's own 57.0.4 was nested under `expo/`), and iOS
+autolinking compiled the SDK 58 module against SDK 57's
+`expo-modules-core`. Fixed by making `expo-font ~57.0.4` a direct
+dependency (as `cheap` has it), installed with npm 10.9.8; autolinking now
+resolves 57.0.4. `nativeModuleVersions.test.ts` checks every Expo-bundled
+native package in the lockfile against the installed SDK, and failed on
+`expo-font` before the fix. Lesson: a native module from a different
+Expo SDK passes every JS test and the EAS build, and only fails on the
+device — keep `expo install --check` clean and the test green.
 | 6 | ✅ `VersionStamp.test.tsx` (`v1.1.0 (3)`, version only without a native build) and `AccountScreen.test.tsx` (the stamp is on the screen; fails with it removed). Seen on a device with criterion 3. |
 
 2026-12-28: the lockfile installs with `npm ci` under npm 10.9.8, the
