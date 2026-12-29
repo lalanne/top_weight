@@ -7,26 +7,29 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "channel": "development",
+      "environment": "development",
       "ios": {
         "resourceClass": "m-medium"
-      },
-      "channel": "development"
+      }
     },
     "preview": {
       "distribution": "internal",
       "channel": "preview",
+      "autoIncrement": true,
+      "environment": "preview",
       "ios": {
         "distribution": "store",
         "resourceClass": "m-medium"
-      },
-      "autoIncrement": true
+      }
     },
     "production": {
       "channel": "production",
+      "autoIncrement": true,
+      "environment": "production",
       "ios": {
         "resourceClass": "m-medium"
-      },
-      "autoIncrement": true
+      }
     }
   },
   "submit": {

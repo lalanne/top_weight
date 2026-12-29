@@ -82,6 +82,12 @@ describe('eas.json (spec 009)', () => {
     expect(eas.build.production).toMatchObject({ channel: 'production' });
   });
 
+  it('reads each profile’s file variables (Firebase plist) from a named EAS environment', () => {
+    expect(eas.build.development.environment).toBe('development');
+    expect(eas.build.preview.environment).toBe('preview');
+    expect(eas.build.production.environment).toBe('production');
+  });
+
   it('increments the build number on EAS, never below the app config', () => {
     expect(eas.cli.appVersionSource).toBe('remote');
     expect(eas.build.preview.autoIncrement).toBe(true);
