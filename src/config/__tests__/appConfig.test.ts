@@ -96,7 +96,11 @@ describe('eas.json (spec 009)', () => {
 
   it('submits to Apple team XS3AAHNCSL', () => {
     for (const profile of ['preview', 'production']) {
-      expect(eas.submit[profile].ios).toMatchObject({ appleTeamId: 'XS3AAHNCSL' });
+      expect(eas.submit[profile].ios).toMatchObject({
+        appleTeamId: 'XS3AAHNCSL',
+        // The existing Top Weight App Store Connect app (first upload, 2026-12-29).
+        ascAppId: '6791816138',
+      });
     }
   });
 });
