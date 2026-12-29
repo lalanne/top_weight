@@ -30,3 +30,12 @@ describe('Firebase Hosting (spec 010)', () => {
     );
   });
 });
+
+describe('.firebaserc', () => {
+  it('points the Firebase CLI at the top-weight project', () => {
+    const { readFileSync } = require('fs');
+    const { join } = require('path');
+    const rc = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', '.firebaserc'), 'utf8'));
+    expect(rc.projects).toEqual({ default: 'top-weight' });
+  });
+});

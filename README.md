@@ -88,7 +88,7 @@ The app uses native Firebase modules, so on iOS/Android it needs a **custom dev 
 
 ### Firebase project (one-time)
 
-Not created yet. When it is:
+The project is **`top-weight`** (Blaze plan; `.firebaserc` points the CLI at it). Done on 2026-12-29: steps 1–5. Still to do: step 6 (EAS) and step 7 (web hosting). For a new machine, put `GoogleService-Info.plist` and `.env` back in the repo root (both gitignored).
 
 1. Create a Firebase project, enable **Authentication** (Google, Apple, Email/Password), **Firestore** and **Storage**.
 2. Add an iOS app with bundle id `com.topweight.app` and save `GoogleService-Info.plist` in the repo root (gitignored). Same for Android (`google-services.json`) when needed.
@@ -97,7 +97,7 @@ Not created yet. When it is:
    - **Google:** in `.env`, set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` to the *Web* OAuth client ID Firebase created when Google sign-in was enabled (Google Cloud console → Credentials). Native Google Sign-In needs it, even on iOS.
    - **Apple:** in the Apple Developer account, turn on *Sign in with Apple* for `com.topweight.app`. For web, also create a Services ID and a key, and enter them in Firebase's Apple provider settings, with `<project>.firebaseapp.com/__/auth/handler` as the return URL.
    - **Password reset** links on native point at `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN`, so set it for native builds too.
-5. `firebase use --add` to create `.firebaserc`, then `firebase deploy --only firestore:rules,storage`.
+5. `firebase deploy --only firestore:rules,storage` after any rules change. New projects need the Blaze plan before Storage can be set up, and Storage must be set up (console → Storage → Get started) before this deploy works.
 6. `eas init` to link an EAS project, and register the plist as a file environment variable (`GOOGLE_SERVICE_INFO_PLIST`) for EAS builds.
 7. Web app hosting (spec 010): create its own Hosting site, separate from the marketing page, and point the `app` target at it. Then add `<site-id>.web.app` to Firebase Authentication → Settings → Authorized domains:
 
