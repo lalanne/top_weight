@@ -1,6 +1,6 @@
 # 009 — iOS Deployment (TestFlight → App Store)
 
-**Status:** implemented in the repo (2026-12-27; amended 2026-12-28 to match `cheap`); criteria 1–5 need the Apple and EAS accounts and are checked by hand
+**Status:** implemented (2026-12-27; amended 2026-12-28 to match `cheap`); criteria 1–2 verified 2026-12-29; criteria 3–5 need the Apple and EAS accounts and are checked by hand
 **Depends on:** 001 (and 004–007 for a release that replaces the Swift app)
 
 ## Decisions
@@ -42,8 +42,9 @@
   is higher than the last without a commit. Before the first build, set
   the starting point once with `eas build:version:set` (3, above the
   Swift app's 2), if EAS doesn't take it from `app.json`.
-- `eas.json` submit profiles name the Apple team `XS3AAHNCSL`. The App
-  Store Connect app id (`ascAppId`) is added on the first `eas submit`.
+- `eas.json` submit profiles name the Apple team `XS3AAHNCSL` and the
+  App Store Connect app id `6791816138` (the existing Top Weight app,
+  found on the first `eas submit`).
 - **Privacy policy** (both `site/` and `legal/` copies): rewritten for the
   Expo + Firebase app — sign-in required (Google, Apple, email), Firebase
   as Google-run processor, profile photos stored with the account, the
@@ -114,7 +115,9 @@ methods, photos, and the delete path.
 
 | Criterion | Result |
 |-----------|--------|
-| 1–5 | ⏳ Need the EAS and Apple accounts and a Firebase project; run the steps above and record the results here. |
+| 1 | ✅ 2026-12-29: `eas build --profile preview --platform ios` succeeded on EAS (project `orcla/top-weight`), after a first attempt failed with `GoogleService-Info.plist` missing (the file variable wasn't in the `preview` environment; each profile now names its environment). |
+| 2 | ✅ 2026-12-29: `eas submit` uploaded it to the existing App Store Connect app (`ascAppId` 6791816138, now in `eas.json`), reusing the team's EAS Submit API key. Apple's processing and the TestFlight listing still to be seen. |
+| 3–5 | ⏳ Install from TestFlight internal testing and check on a real iPhone; App Store submission later. |
 | 6 | ✅ `VersionStamp.test.tsx` (`v1.1.0 (3)`, version only without a native build) and `AccountScreen.test.tsx` (the stamp is on the screen; fails with it removed). Seen on a device with criterion 3. |
 
 2026-12-28: the lockfile installs with `npm ci` under npm 10.9.8, the

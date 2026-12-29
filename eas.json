@@ -35,12 +35,14 @@
   "submit": {
     "preview": {
       "ios": {
-        "appleTeamId": "XS3AAHNCSL"
+        "appleTeamId": "XS3AAHNCSL",
+        "ascAppId": "6791816138"
       }
     },
     "production": {
       "ios": {
-        "appleTeamId": "XS3AAHNCSL"
+        "appleTeamId": "XS3AAHNCSL",
+        "ascAppId": "6791816138"
       }
     }
   }
