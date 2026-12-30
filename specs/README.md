@@ -33,7 +33,7 @@ Rules:
 | 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | implemented (build + TestFlight upload verified; device checks pending) |
 | 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | implemented in repo (manual criteria pending Firebase project) |
 | 011 | [CI, lint & format](011-ci-and-tooling.md) | implemented (5–6 verified; 1–4 green on GitHub, red path not yet observed) |
-| 012 | [Import from the previous version (on-device data)](012-import-from-previous-version.md) | draft |
+| 012 | [Import from the previous version (on-device data)](012-import-from-previous-version.md) | approved |
 
 Status values: `draft` → `approved` → `implemented` → `verified`.
 

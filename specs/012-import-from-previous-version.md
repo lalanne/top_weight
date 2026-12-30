@@ -1,6 +1,6 @@
 # 012 — Import from the Previous Version (on-device data)
 
-**Status:** draft (2026-12-30)
+**Status:** approved (2026-12-30)
 **Depends on:** 001, 003, 004, 009
 **Replaces:** the data path of spec 008 for this family
 
