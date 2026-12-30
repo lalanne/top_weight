@@ -2,7 +2,7 @@
 import * as Manipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { pickPhoto, resizeTarget } from '../photo';
+import { pickPhoto, resizeTarget, shrinkPhoto } from '../photo';
 
 const mockContext = {
   resize: jest.fn(),
@@ -100,5 +100,28 @@ describe('pickPhoto', () => {
       aspect: [1, 1],
       quality: 1,
     });
+  });
+});
+
+// Spec 012: the previous version's stored photos go through the same step.
+describe('shrinkPhoto', () => {
+  it('scales a large image down to 512 px and saves it as JPEG', async () => {
+    const original = { width: 1200, height: 900, saveAsync: jest.fn() };
+    mockContext.renderAsync.mockResolvedValueOnce(original).mockResolvedValueOnce(mockRendered);
+
+    await expect(shrinkPhoto('file:///old.jpg')).resolves.toBe('file:///out.jpg');
+
+    expect(Manipulator.ImageManipulator.manipulate).toHaveBeenCalledWith('file:///old.jpg');
+    expect(mockContext.resize).toHaveBeenCalledWith({ width: 512 });
+    expect(mockRendered.saveAsync).toHaveBeenCalledWith({ format: 'jpeg', compress: 0.7 });
+    expect(original.saveAsync).not.toHaveBeenCalled();
+  });
+
+  it('re-encodes a small image without resizing', async () => {
+    mockContext.renderAsync.mockResolvedValueOnce({ width: 300, height: 300, ...mockRendered });
+
+    await expect(shrinkPhoto('file:///old.jpg')).resolves.toBe('file:///out.jpg');
+    expect(mockContext.resize).not.toHaveBeenCalled();
+    expect(mockRendered.saveAsync).toHaveBeenCalledWith({ format: 'jpeg', compress: 0.7 });
   });
 });

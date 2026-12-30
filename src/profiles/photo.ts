@@ -39,3 +39,15 @@ export async function pickPhoto(source: 'library' | 'camera'): Promise<string | 
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
   return saved.uri;
 }
+
+/** Spec 012: an existing image file (the previous version's stored
+ * photo), scaled to at most 512 px and re-encoded as JPEG like a picked one. */
+export async function shrinkPhoto(uri: string): Promise<string> {
+  const original = await ImageManipulator.manipulate(uri).renderAsync();
+  const target = resizeTarget(original.width, original.height);
+  const image = target
+    ? await ImageManipulator.manipulate(uri).resize(target).renderAsync()
+    : original;
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
+  return saved.uri;
+}

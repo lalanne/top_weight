@@ -1,6 +1,6 @@
 # 012 — Import from the Previous Version (on-device data)
 
-**Status:** approved (2026-12-30)
+**Status:** implemented (2026-12-30); criterion 8 is checked by hand on TestFlight build 7
 **Depends on:** 001, 003, 004, 009
 **Replaces:** the data path of spec 008 for this family
 
@@ -98,6 +98,35 @@ scripts, keys or Supabase round trips.
   connection: a photo upload that fails offline is reported, and "Import
   again" retries it.
 
+## Decided while building
+
+- **Layout:** `src/legacyImport/`:
+  - `readLegacyStore.ts` is pure, over a one-method `RowSource`.
+  - `importLegacyData.ts` is pure, with its dependencies injected.
+  - `legacyStore.native.ts` / `.web.ts` find, copy and open the store,
+    and prepare photos.
+  - `runImport.ts` wires in the signed-in account, the live stores and
+    the repositories.
+  - `LegacyImportCard.tsx` is the card, placed on the Account screen
+    above "Sign out".
+- **The SF Symbol → avatar table moved** to `src/profiles/avatarSymbols.ts`.
+  Spec 008's script re-exports it, so there's one copy.
+- **`shrinkPhoto(uri)`** was added to `src/profiles/photo.ts`. It's the
+  same ≤512 px, JPEG 0.7 step as picked photos.
+- **Import waits for the account's data:** `runImport` refuses while the
+  profile, exercise or workout store is still loading. Otherwise matching
+  could miss existing data and create duplicates. The card shows "The
+  import didn't finish. Please try again."
+- **Writes aren't awaited,** like the rest of the app (offline). A rejected
+  write shows the workouts store's usual save error. Photo uploads are
+  awaited, one at a time, after the data.
+- **Old `createdAt`/`updatedAt` aren't carried:** the rules require server
+  timestamps. Only the workout's `date` matters to History, Tops and the
+  charts, and it's kept.
+- **The criterion 6 test** is `firebase/tests/legacyImport.int.test.ts`
+  (an `.int` test, like spec 008's, since it runs the reader and the
+  importer end to end on the emulator).
+
 ## Acceptance criteria
 
 1. **Given** a Core Data–shaped SQLite fixture with two profiles (one
@@ -136,9 +165,25 @@ scripts, keys or Supabase round trips.
 |-----------|-------|-----|
 | 1, 2 | Unit | `src/legacyImport/__tests__/readLegacyStore.test.ts`: builds Core Data–shaped fixtures with Node's built-in `node:sqlite` and runs the reader through the same small "query rows" interface the app gives it over `expo-sqlite`. |
 | 3, 4, 5 | Unit | `importLegacyData.test.ts`: repositories and photo storage mocked; assert the exact creates, the id remapping, the skips and the photo calls. |
-| 6 | Rules (emulator) | `firebase/tests/legacyImport.rules.test.ts`: the documents the importer builds, created as the owner. |
+| 6 | Rules (emulator) | `firebase/tests/legacyImport.int.test.ts`: a fixture store read by the real reader and imported through the real repositories, as the owner. |
 | 7 | Component | `AccountScreen` test with the importer mocked: card present or absent, Import shows the result. |
 | 8 | Manual | On the author's phone with TestFlight build 7. Recorded below. |
+
+## Verification results (2026-12-30)
+
+| Criterion | Result |
+|-----------|--------|
+| 1 | ✅ `readLegacyStore.test.ts`: lower-case UUID ids, 2001-epoch dates, unused fields `null`, `figure.run` → `run`, the photo blob kept, one workout skipped. Names are trimmed, cut to 50 or defaulted. |
+| 2 | ✅ A store without `ZEXERCISETYPERAWVALUE` and `ZSECONDS` reads as `strength` with `seconds: null`. A database without the Swift tables, or an empty store, gives `null`. |
+| 3 | ✅ `importLegacyData.test.ts`: "dad" / "BENCH PRESS" are reused and workouts point at them. Same name with another type is not reused. |
+| 4 | ✅ A second run with everything present writes nothing, not even photos. |
+| 5 | ✅ The photo goes to `users/{uid}/profiles/{id}.jpg` and `photoPath` is set. A reused profile without a photo gets it; one with a photo keeps its own. A failed upload is counted and the rest is imported. `photo.test.ts` covers `shrinkPhoto`'s exact manipulator calls. |
+| 6 | ✅ `legacyImport.int.test.ts` on the emulator: 2 profiles, 4 exercises (all types), 4 workouts and the `photoPath` update are accepted. It failed when the photo path was temporarily changed to `users/{uid}/photos/…` (rules reject it), then passed again with the real path. |
+| 7 | ✅ `LegacyImportCard.test.tsx`: no card without data. Counts, Import, the result and "Import again"; skips and failed photos; an unreadable store; a failed import keeps the button. `AccountScreen.test.tsx`: the card shows on Account when there's data. |
+| 8 | ⏳ Manual, on TestFlight build 7. |
+
+Every new test was seen failing before its code: the reader, importer,
+card, `runImport` and `shrinkPhoto` tests ran against empty stubs first.
 
 ## Risks
 
