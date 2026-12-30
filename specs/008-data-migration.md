@@ -117,6 +117,15 @@ After the migration the author signs in to the new app with Google on
 the same email, or uses "Forgot password". Profile photos are re-added
 by hand.
 
+## Supabase was empty (2026-12-30)
+
+The production project had 0 accounts, profiles, exercises and workouts:
+nobody had signed in to the Swift app's cloud account, and the dry run
+found nothing to migrate. The family's data is only in each phone's
+on-device store, which [spec 012](012-import-from-previous-version.md)
+imports from inside the new app. This script is kept but has nothing to
+do. Criterion 8 moves to spec 012's criterion 8.
+
 ## Verification results (2026-12-27)
 
 | Criterion | Result |
