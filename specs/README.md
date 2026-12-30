@@ -33,6 +33,7 @@ Rules:
 | 009 | [iOS deployment (TestFlight → App Store)](009-ios-deployment.md) | implemented (build + TestFlight upload verified; device checks pending) |
 | 010 | [Web deployment (Firebase Hosting)](010-web-deployment.md) | implemented in repo (manual criteria pending Firebase project) |
 | 011 | [CI, lint & format](011-ci-and-tooling.md) | implemented (5–6 verified; 1–4 green on GitHub, red path not yet observed) |
+| 012 | [Import from the previous version (on-device data)](012-import-from-previous-version.md) | draft |
 
 Status values: `draft` → `approved` → `implemented` → `verified`.
 
@@ -58,6 +59,7 @@ Status values: `draft` → `approved` → `implemented` → `verified`.
 | 001 | Email verification? | No — sign in right after registering |
 | 001 | Sign in with Apple? | Built in spec 001 |
 | 008 | Who has data in Supabase? | Only the author's family — no announcement needed |
+| 008 → 012 | Supabase had no data (0 accounts, checked 2026-12-30) | The new app imports each phone's old on-device store itself (spec 012) |
 
 ## Workflow
 
