@@ -1,5 +1,8 @@
 import { parseExerciseType, type ExerciseType } from '../../src/exercises/exerciseType';
+import { avatarFromSymbol } from '../../src/profiles/avatarSymbols';
 import { toWorkoutFields } from '../../src/workouts/workoutInput';
+
+export { avatarFromSymbol, SF_SYMBOL_TO_AVATAR } from '../../src/profiles/avatarSymbols';
 
 // Spec 008: Supabase rows (supabase/schema.sql) → Firestore documents.
 export type ProfileRow = {
@@ -39,24 +42,6 @@ export type WorkoutRow = {
 };
 
 export type MappedDoc = { id: string; data: Record<string, unknown> };
-
-/** Spec 003's table: today's SF Symbol → stored avatar key. */
-export const SF_SYMBOL_TO_AVATAR: Record<string, string> = {
-  'person.fill': 'person',
-  'person.circle.fill': 'personCircle',
-  'figure.run': 'run',
-  'figure.strengthtraining.traditional': 'strength',
-  'dumbbell.fill': 'dumbbell',
-  'heart.fill': 'heart',
-  'star.fill': 'star',
-  'bolt.fill': 'bolt',
-  'flame.fill': 'flame',
-  'trophy.fill': 'trophy',
-};
-
-export function avatarFromSymbol(symbol: string | null): string | null {
-  return (symbol && SF_SYMBOL_TO_AVATAR[symbol]) || null;
-}
 
 export function mapProfile(row: ProfileRow): MappedDoc {
   return {

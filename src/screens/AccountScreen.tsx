@@ -7,6 +7,7 @@ import { Card } from '../components/Card';
 import { IconButton } from '../components/IconButton';
 import { Screen } from '../components/Screen';
 import { VersionStamp } from '../components/VersionStamp';
+import { LegacyImportCard } from '../legacyImport/LegacyImportCard';
 import { colors, spacing, typography } from '../theme/tokens';
 
 type Props = { onClose: () => void };
@@ -51,6 +52,8 @@ export function AccountScreen({ onClose }: Props) {
         <Text style={styles.label}>Signed in as</Text>
         <Text style={styles.value}>{email ?? 'Apple ID (email hidden)'}</Text>
       </Card>
+
+      <LegacyImportCard />
 
       <Button title="Sign out" variant="secondary" onPress={signOut} testID="sign-out-button" />
 

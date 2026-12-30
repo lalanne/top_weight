@@ -1,5 +1,5 @@
 // Spec 001, criteria 7, 8 and 11 at the screen level.
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { makeFakeAuth } from '../../auth/__tests__/helpers/fakeAuth';
 import { AccountScreen } from '../AccountScreen';
@@ -9,6 +9,13 @@ jest.mock('../../auth/store', () => ({
   get useAuthStore() {
     return mockAuth.useAuthStore;
   },
+}));
+
+// Spec 012: the previous version's data (none unless a test says so).
+const mockLoadLegacy = jest.fn(async (): Promise<unknown> => null);
+jest.mock('../../legacyImport/legacyStore', () => ({
+  loadLegacyStore: () => mockLoadLegacy(),
+  preparePhoto: jest.fn(),
 }));
 
 const NOW = 1_800_000_000_000;
@@ -32,6 +39,23 @@ describe('AccountScreen', () => {
     // Jest has no native build or expo config; the label's format is
     // covered in VersionStamp.test.tsx.
     expect(screen.getByTestId('version-stamp')).toHaveTextContent(/^v\d+\.\d+\.\d+/);
+  });
+
+  it('offers to import the previous version’s data when this phone has it (spec 012)', async () => {
+    mockLoadLegacy.mockResolvedValueOnce({
+      profiles: [{ id: 'p1', name: 'Dad', avatarIcon: null, photo: null }],
+      exercises: [],
+      workouts: [],
+      skippedWorkouts: 0,
+    });
+    await renderSignedIn();
+    expect(await screen.findByTestId('legacy-import-button')).toBeTruthy();
+  });
+
+  it('shows no previous-version card on a phone without old data (spec 012)', async () => {
+    await renderSignedIn();
+    await waitFor(() => expect(mockLoadLegacy).toHaveBeenCalled());
+    expect(screen.queryByTestId('legacy-import')).toBeNull();
   });
 
   it('signs out (criterion 7)', async () => {
